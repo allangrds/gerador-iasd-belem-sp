@@ -55,21 +55,36 @@ export function fitWithin(width: number, height: number, max: number) {
   }
 }
 
-// Shrinks uploads so they fit in localStorage and keep the exported files light.
-export async function readImageFile(file: File, max = 1600): Promise<Photo> {
-  const image = await loadImage(await readAsDataUrl(file))
+// Shrinks images so they fit in localStorage and keep the exported files light.
+// PNG keeps transparency (logos); everything else becomes a lighter JPEG.
+function shrink(image: HTMLImageElement, png: boolean, max: number) {
   const size = fitWithin(image.naturalWidth, image.naturalHeight, max)
   const canvas = document.createElement('canvas')
   canvas.width = size.width
   canvas.height = size.height
   canvas.getContext('2d')?.drawImage(image, 0, 0, size.width, size.height)
 
-  // PNG keeps transparency (logos); everything else becomes a lighter JPEG.
-  const type = file.type === 'image/png' ? 'image/png' : 'image/jpeg'
+  return canvas.toDataURL(png ? 'image/png' : 'image/jpeg', 0.85)
+}
+
+export async function readImageFile(file: File, max = 1600): Promise<Photo> {
+  const image = await loadImage(await readAsDataUrl(file))
 
   return {
-    src: canvas.toDataURL(type, 0.85),
+    src: shrink(image, file.type === 'image/png', max),
     name: file.name,
     detail: `${formatBytes(file.size)} · ${image.naturalWidth} × ${image.naturalHeight}`,
+  }
+}
+
+// Fails when the site does not allow other pages to read the image (CORS).
+export async function readImageUrl(url: string, max = 1600): Promise<Photo> {
+  const image = await loadImage(url, 'anonymous')
+  const name = fileNameFromUrl(url)
+
+  return {
+    src: shrink(image, /\.png$/i.test(name), max),
+    name,
+    detail: `${image.naturalWidth} × ${image.naturalHeight}`,
   }
 }
