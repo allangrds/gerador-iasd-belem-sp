@@ -30,12 +30,15 @@ beforeAll(() => {
 })
 
 describe('BulletinEditor', () => {
-  it('starts with the cover and the closing page', () => {
+  it('starts with the cover, calendar, photos, WhatsApp and closing pages', () => {
     renderEditor()
 
     expect(pageNames()).toEqual([
       'Editar página 1: Capa',
-      'Editar página 2: Página final',
+      'Editar página 2: Calendário',
+      'Editar página 3: Fotos',
+      'Editar página 4: Grupo do WhatsApp',
+      'Editar página 5: Página final',
     ])
   })
 
@@ -48,7 +51,7 @@ describe('BulletinEditor', () => {
       screen.getByRole('button', { name: 'Adicionar “Comunicado”' })
     )
 
-    expect(pageNames()[2]).toBe('Editar página 3: Comunicado')
+    expect(pageNames()[5]).toBe('Editar página 6: Comunicado')
     expect(
       screen.getByRole('heading', { name: 'Comunicado', level: 2 })
     ).toBeInTheDocument()
@@ -68,7 +71,7 @@ describe('BulletinEditor', () => {
       within(dialog).getByRole('button', { name: 'Adicionar “Calendário”' })
     )
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(pageNames()[2]).toBe('Editar página 3: Calendário')
+    expect(pageNames()[5]).toBe('Editar página 6: Calendário')
   })
 
   it('closes the preview with Escape', async () => {
@@ -87,12 +90,20 @@ describe('BulletinEditor', () => {
 
     await user.click(screen.getByRole('button', { name: 'Subir página 2' }))
     expect(pageNames()).toEqual([
-      'Editar página 1: Página final',
+      'Editar página 1: Calendário',
       'Editar página 2: Capa',
+      'Editar página 3: Fotos',
+      'Editar página 4: Grupo do WhatsApp',
+      'Editar página 5: Página final',
     ])
 
     await user.click(screen.getByRole('button', { name: 'Remover página 1' }))
-    expect(pageNames()).toEqual(['Editar página 1: Capa'])
+    expect(pageNames()).toEqual([
+      'Editar página 1: Capa',
+      'Editar página 2: Fotos',
+      'Editar página 3: Grupo do WhatsApp',
+      'Editar página 4: Página final',
+    ])
   })
 
   it('updates the preview while typing', async () => {
@@ -141,6 +152,9 @@ describe('BulletinEditor', () => {
 
     expect(renderBulletinPdf).toHaveBeenCalledWith([
       expect.objectContaining({ type: 'cover' }),
+      expect.objectContaining({ type: 'calendar' }),
+      expect.objectContaining({ type: 'photos' }),
+      expect.objectContaining({ type: 'whatsapp' }),
       expect.objectContaining({ type: 'closing' }),
     ])
     expect(await screen.findByText('PDF baixado')).toBeInTheDocument()

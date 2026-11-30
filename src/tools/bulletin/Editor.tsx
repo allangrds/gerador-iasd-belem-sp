@@ -19,7 +19,7 @@ export function BulletinEditor() {
       intro="Escolha os modelos, organize as páginas e edite cada uma. Os links e botões funcionam quando o PDF é aberto no celular."
       storageKey="bulletin"
       models={bulletinModels}
-      initial={['cover', 'closing']}
+      initial={['cover', 'calendar', 'photos', 'whatsapp', 'closing']}
       aspectRatio="9 / 16"
       labels={{
         unit: 'página',
