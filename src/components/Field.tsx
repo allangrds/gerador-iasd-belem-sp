@@ -127,7 +127,7 @@ export function TextAreaField({
 type SelectFieldProps = Omit<FieldChrome, 'maxLength' | 'error'> &
   SelectHTMLAttributes<HTMLSelectElement> & {
     value: string
-    options: string[]
+    options: (string | { value: string; label: string })[]
   }
 
 export function SelectField({
@@ -150,9 +150,15 @@ export function SelectField({
         aria-describedby={hint ? hintId : undefined}
         {...props}
       >
-        {options.map((option) => (
-          <option key={option}>{option}</option>
-        ))}
+        {options.map((option) =>
+          typeof option === 'string' ? (
+            <option key={option}>{option}</option>
+          ) : (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          )
+        )}
       </select>
       <FieldMeta hint={hint} length={0} hintId={hintId} />
     </div>

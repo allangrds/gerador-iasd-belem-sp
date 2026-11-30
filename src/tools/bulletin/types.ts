@@ -30,6 +30,18 @@ export type EventData = {
   image: Photo | null
 }
 
+export type ServiceDay = 'sabado' | 'domingo' | 'quarta'
+
+export type ServiceData = {
+  day: ServiceDay
+  date: string
+  hour: string
+  minute: string
+  message: string
+  preacher: string
+  image: Photo | null
+}
+
 export type ImageData = {
   image: Photo | null
   fit: 'cover' | 'contain'

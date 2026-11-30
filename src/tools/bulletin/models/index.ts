@@ -6,12 +6,14 @@ import { image } from './Image'
 import { notice } from './Notice'
 import { offerings } from './Offerings'
 import { photos } from './Photos'
+import { service } from './Service'
 import { whatsapp } from './Whatsapp'
 
 export const bulletinModels = [
   cover,
   calendar,
   event,
+  service,
   image,
   notice,
   photos,

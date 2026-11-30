@@ -91,14 +91,14 @@ function Preview({ data }: ModelProps<EventData>) {
   )
 }
 
-const hourProps = {
+export const hourProps = {
   type: 'number',
   inputMode: 'numeric',
   min: 0,
   max: 23,
   placeholder: '19',
 } as const
-const minuteProps = {
+export const minuteProps = {
   type: 'number',
   inputMode: 'numeric',
   min: 0,

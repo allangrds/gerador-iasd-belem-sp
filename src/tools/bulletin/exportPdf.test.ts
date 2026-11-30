@@ -23,6 +23,7 @@ describe('renderBulletinPdf', () => {
       pageOf('cover'),
       pageOf('calendar'),
       pageOf('event', { link: 'https://iasdbelem.org/retiro' }),
+      pageOf('service'),
       pageOf('image', {
         image: {
           src: resolve('src/assets/logo-iasd-belem-vertical-preto.png'),

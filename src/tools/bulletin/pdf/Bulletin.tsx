@@ -13,6 +13,7 @@ import { ImagePdf } from './Image'
 import { NoticePdf } from './Notice'
 import { OfferingsPdf } from './Offerings'
 import { PhotosPdf } from './Photos'
+import { ServicePdf } from './Service'
 import { WhatsappPdf } from './Whatsapp'
 import { CHURCH_NAME } from '../../../lib/church'
 
@@ -24,6 +25,7 @@ const PAGES: Record<string, ComponentType<{ data: PageData }>> = {
   cover: anyData(CoverPdf),
   calendar: anyData(CalendarPdf),
   event: anyData(EventPdf),
+  service: anyData(ServicePdf),
   image: anyData(ImagePdf),
   notice: anyData(NoticePdf),
   photos: anyData(PhotosPdf),

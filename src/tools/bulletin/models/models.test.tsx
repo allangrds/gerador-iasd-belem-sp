@@ -1,9 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
+import { weekday } from '../../../lib/format'
 import { closing } from './Closing'
 import { cover } from './Cover'
 import { event } from './Event'
+import { service } from './Service'
 
 const photo = { src: 'data:image/png;base64,', name: 'foto.png', detail: '' }
 
@@ -213,6 +215,67 @@ describe('event link', () => {
     expect(
       screen.queryByText('Inscreva-se', { selector: 'span' })
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('service', () => {
+  it('shows the day, the message, the preacher, the date and the time', () => {
+    render(
+      <service.Preview
+        data={{
+          ...service.defaults(),
+          date: '2026-12-05',
+          message: 'A fé que vence',
+          preacher: 'Pr. João Silva',
+        }}
+      />
+    )
+
+    expect(screen.getByText('Culto de sábado')).toBeInTheDocument()
+    expect(screen.getByText('A fé que vence')).toBeInTheDocument()
+    expect(screen.getByText('Pr. João Silva')).toBeInTheDocument()
+    expect(screen.getByText('Sábado, 5 de dezembro · 9h30')).toBeInTheDocument()
+  })
+
+  it('starts on the next Saturday at 9h30', () => {
+    const data = service.defaults() as { date: string }
+
+    expect(data).toMatchObject({ day: 'sabado', hour: '9', minute: '30' })
+    expect(weekday(data.date)).toBe('Sábado')
+  })
+
+  it('offers only dates of the chosen day', async () => {
+    render(<Harness model={service} />)
+
+    const dates = within(screen.getByLabelText('Data')).getAllByRole('option')
+    expect(dates.length).toBeGreaterThan(1)
+    dates.forEach((option) => expect(option).toHaveTextContent(/^Sábado, /))
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Quarta' }))
+
+    within(screen.getByLabelText('Data'))
+      .getAllByRole('option')
+      .forEach((option) => expect(option).toHaveTextContent(/^Quarta-feira, /))
+  })
+
+  it('moves the date and the time when the day changes', async () => {
+    render(<Harness model={service} />)
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Domingo' }))
+
+    expect(screen.getByText('Culto de domingo')).toBeInTheDocument()
+    expect(screen.getByText(/^Domingo, .* · 19h$/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Quarta' }))
+
+    expect(screen.getByText('Culto de quarta')).toBeInTheDocument()
+    expect(screen.getByText(/^Quarta-feira, .* · 20h$/)).toBeInTheDocument()
+  })
+
+  it('keeps a past date in the list instead of dropping it', () => {
+    render(<Harness model={service} patch={{ date: '2020-01-04' }} />)
+
+    expect(screen.getByLabelText('Data')).toHaveValue('2020-01-04')
   })
 })
 
