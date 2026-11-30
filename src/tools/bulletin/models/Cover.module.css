@@ -47,3 +47,9 @@
   height: 32cqw;
   transform: translateX(-50%);
 }
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 10px;
+}

@@ -4,6 +4,9 @@ import type { Photo } from '../../lib/image'
 export type CoverData = {
   title: string
   subtitle: string
+  subtitleMode: 'text' | 'month'
+  subtitleMonth: string
+  subtitleYear: string
   image: Photo | null
 }
 
@@ -15,7 +18,10 @@ export type CalendarData = {
 export type EventData = {
   name: string
   date: string
-  time: string
+  startHour: string
+  startMinute: string
+  endHour: string
+  endMinute: string
   description: string
   price: string
   image: Photo | null

@@ -1,6 +1,9 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 import { closing } from './Closing'
 import { cover } from './Cover'
+import { event } from './Event'
 
 const photo = { src: 'data:image/png;base64,', name: 'foto.png', detail: '' }
 
@@ -31,6 +34,113 @@ describe('cover', () => {
     expect(
       screen.queryByText('Igreja Adventista do Belém SP')
     ).not.toBeInTheDocument()
+  })
+})
+
+function Harness({
+  model,
+  patch = {},
+}: {
+  model: typeof cover
+  patch?: object
+}) {
+  const [data, setData] = useState({ ...model.defaults(), ...patch })
+
+  return (
+    <>
+      <model.Form
+        data={data}
+        onChange={(next) => setData((current) => ({ ...current, ...next }))}
+      />
+      <model.Preview data={data} />
+    </>
+  )
+}
+
+describe('cover subtitle', () => {
+  it('starts in month and year mode with the current month', () => {
+    const data = cover.defaults() as { subtitleMode: string; subtitle: string }
+
+    expect(data.subtitleMode).toBe('month')
+    expect(data.subtitle).toBe('')
+  })
+
+  it('shows the chosen month and year on the sheet', async () => {
+    render(<Harness model={cover} patch={{ subtitleYear: '2026' }} />)
+
+    await userEvent.selectOptions(screen.getByLabelText('Mês'), 'Janeiro')
+    await userEvent.selectOptions(screen.getByLabelText('Ano'), '2027')
+
+    expect(
+      screen.getByText('Janeiro · 2027', { selector: 'p' })
+    ).toBeInTheDocument()
+  })
+
+  it('switches to free text', async () => {
+    render(<Harness model={cover} />)
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Texto livre' }))
+    await userEvent.type(screen.getByLabelText('Subtítulo'), 'Edição especial')
+
+    expect(
+      screen.getByText('Edição especial', { selector: 'p' })
+    ).toBeInTheDocument()
+    expect(screen.queryByLabelText('Mês')).not.toBeInTheDocument()
+  })
+})
+
+describe('event time', () => {
+  it('shows the start and the end on the sheet', () => {
+    render(
+      <event.Preview
+        data={{
+          ...event.defaults(),
+          date: '2026-12-05',
+          startHour: '19',
+          startMinute: '30',
+          endHour: '21',
+          endMinute: '',
+        }}
+      />
+    )
+
+    expect(screen.getByText(/19h30 às 21h/)).toBeInTheDocument()
+  })
+
+  it('starts at 9h and ends at 17h', () => {
+    expect(event.defaults()).toMatchObject({
+      startHour: '9',
+      endHour: '17',
+    })
+  })
+
+  it('warns when the end is not after the start and hides the time', async () => {
+    render(<Harness model={event} patch={{ date: '2026-12-05' }} />)
+
+    const endHour = screen.getByLabelText('Hora de término')
+    await userEvent.clear(endHour)
+    await userEvent.type(endHour, '8')
+
+    expect(
+      screen.getByText('O término deve ser depois do início')
+    ).toBeInTheDocument()
+    expect(endHour).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.queryByText(/9h às/)).not.toBeInTheDocument()
+
+    await userEvent.clear(endHour)
+
+    expect(
+      screen.queryByText('O término deve ser depois do início')
+    ).not.toBeInTheDocument()
+  })
+
+  it('asks for the start hour when only the minute is typed', async () => {
+    render(<Harness model={event} />)
+
+    await userEvent.clear(screen.getByLabelText('Hora de início'))
+    await userEvent.type(screen.getByLabelText('Minuto de início'), '30')
+
+    expect(screen.getByText('Informe a hora de início')).toBeInTheDocument()
   })
 })
 

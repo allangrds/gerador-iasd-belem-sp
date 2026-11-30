@@ -5,14 +5,21 @@ import type {
   FormProps,
   ModelProps,
 } from '../../../components/page-builder/types'
-import { joinParts, longDate, titleSize } from '../../../lib/format'
+import { twoDigits } from '../../../components/page-builder/EventsField'
+import {
+  eventTime,
+  joinParts,
+  longDate,
+  titleSize,
+  validateEventTime,
+} from '../../../lib/format'
 import type { EventData } from '../types'
 import styles from './Event.module.css'
 import page from './Page.module.css'
 import { Sheet } from './Sheet'
 
 function Preview({ data }: ModelProps<EventData>) {
-  const when = joinParts([longDate(data.date), data.time])
+  const when = joinParts([longDate(data.date), eventTime(data)])
 
   return (
     <Sheet>
@@ -59,7 +66,25 @@ function Preview({ data }: ModelProps<EventData>) {
   )
 }
 
+const hourProps = {
+  type: 'number',
+  inputMode: 'numeric',
+  min: 0,
+  max: 23,
+  placeholder: '19',
+} as const
+const minuteProps = {
+  type: 'number',
+  inputMode: 'numeric',
+  min: 0,
+  max: 59,
+  step: 5,
+  placeholder: '00',
+} as const
+
 function Form({ data, onChange }: FormProps<EventData>) {
+  const errors = validateEventTime(data)
+
   return (
     <>
       <TextField
@@ -68,18 +93,47 @@ function Form({ data, onChange }: FormProps<EventData>) {
         maxLength={40}
         onChange={(event) => onChange({ name: event.target.value })}
       />
-      <div className={styles.row}>
+      <TextField
+        label="Data"
+        type="date"
+        value={data.date}
+        onChange={(event) => onChange({ date: event.target.value })}
+      />
+      <div className={styles.time}>
         <TextField
-          label="Data"
-          type="date"
-          value={data.date}
-          onChange={(event) => onChange({ date: event.target.value })}
+          label="Hora de início"
+          {...hourProps}
+          value={data.startHour}
+          error={errors.start}
+          onChange={(event) =>
+            onChange({ startHour: twoDigits(event.target.value, 23) })
+          }
         />
         <TextField
-          label="Horário"
-          placeholder="9h às 17h"
-          value={data.time}
-          onChange={(event) => onChange({ time: event.target.value })}
+          label="Minuto de início"
+          {...minuteProps}
+          value={data.startMinute}
+          onChange={(event) =>
+            onChange({ startMinute: twoDigits(event.target.value, 59) })
+          }
+        />
+        <TextField
+          label="Hora de término"
+          hint="Opcional."
+          {...hourProps}
+          value={data.endHour}
+          error={errors.end}
+          onChange={(event) =>
+            onChange({ endHour: twoDigits(event.target.value, 23) })
+          }
+        />
+        <TextField
+          label="Minuto de término"
+          {...minuteProps}
+          value={data.endMinute}
+          onChange={(event) =>
+            onChange({ endMinute: twoDigits(event.target.value, 59) })
+          }
         />
       </div>
       <TextAreaField
@@ -111,7 +165,10 @@ export const event = defineModel<EventData>({
   defaults: () => ({
     name: 'Retiro de casais',
     date: '',
-    time: '9h às 17h',
+    startHour: '9',
+    startMinute: '',
+    endHour: '17',
+    endMinute: '',
     description:
       'Um dia inteiro para cuidar do casamento, com palestras, almoço e momentos a dois. Vagas limitadas: inscreva-se na secretaria.',
     price: 'R$ 120 por casal',

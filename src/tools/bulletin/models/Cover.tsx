@@ -1,12 +1,18 @@
 import churchLogo from '../../../assets/logo-iasd-belem-vertical-branco.png'
-import { TextField } from '../../../components/Field'
+import { SelectField, TextField } from '../../../components/Field'
+import { Segmented } from '../../../components/Segmented'
 import { ImageField } from '../../../components/page-builder/ImageField'
 import { defineModel } from '../../../components/page-builder/types'
 import type {
   FormProps,
   ModelProps,
 } from '../../../components/page-builder/types'
-import { monthAndYear, titleSize } from '../../../lib/format'
+import {
+  MONTH_NAMES,
+  coverSubtitle,
+  titleSize,
+  yearOptions,
+} from '../../../lib/format'
 import type { CoverData } from '../types'
 import styles from './Cover.module.css'
 import page from './Page.module.css'
@@ -29,7 +35,9 @@ function Preview({ data }: ModelProps<CoverData>) {
           {data.title}
         </h1>
       </div>
-      {data.subtitle && <p className={styles.subtitle}>{data.subtitle}</p>}
+      {coverSubtitle(data) && (
+        <p className={styles.subtitle}>{coverSubtitle(data)}</p>
+      )}
     </Sheet>
   )
 }
@@ -43,12 +51,42 @@ function Form({ data, onChange }: FormProps<CoverData>) {
         maxLength={40}
         onChange={(event) => onChange({ title: event.target.value })}
       />
-      <TextField
-        label="Subtítulo"
-        hint="Aparece na faixa dourada."
-        value={data.subtitle}
-        onChange={(event) => onChange({ subtitle: event.target.value })}
+      <Segmented
+        label="Formato do subtítulo"
+        value={data.subtitleMode}
+        options={[
+          { value: 'month', label: 'Mês e ano' },
+          { value: 'text', label: 'Texto livre' },
+        ]}
+        onChange={(subtitleMode) => onChange({ subtitleMode })}
       />
+      {data.subtitleMode === 'text' ? (
+        <TextField
+          label="Subtítulo"
+          hint="Aparece na faixa dourada."
+          value={data.subtitle}
+          onChange={(event) => onChange({ subtitle: event.target.value })}
+        />
+      ) : (
+        <div className={styles.row}>
+          <SelectField
+            label="Mês"
+            value={data.subtitleMonth}
+            options={MONTH_NAMES}
+            onChange={(event) =>
+              onChange({ subtitleMonth: event.target.value })
+            }
+          />
+          <SelectField
+            label="Ano"
+            value={data.subtitleYear}
+            options={[
+              ...new Set([...yearOptions(new Date()), data.subtitleYear]),
+            ].sort()}
+            onChange={(event) => onChange({ subtitleYear: event.target.value })}
+          />
+        </div>
+      )}
       <ImageField
         label="Foto de fundo"
         hint="A foto é escurecida embaixo para o título ficar legível."
@@ -66,7 +104,10 @@ export const cover = defineModel<CoverData>({
   persisted: true,
   defaults: () => ({
     title: 'Boletim informativo',
-    subtitle: monthAndYear(new Date()),
+    subtitle: '',
+    subtitleMode: 'month',
+    subtitleMonth: MONTH_NAMES[new Date().getMonth()],
+    subtitleYear: String(new Date().getFullYear()),
     image: null,
   }),
   summary: (data) => data.title,

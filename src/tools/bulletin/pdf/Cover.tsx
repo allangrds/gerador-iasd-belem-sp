@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from '@react-pdf/renderer'
-import { titleSize } from '../../../lib/format'
+import { coverSubtitle, titleSize } from '../../../lib/format'
 import type { CoverData } from '../types'
 import { PdfPage, base, colors, cq, tracking } from './styles'
 import { churchLogoWhite } from './assets'
@@ -61,7 +61,7 @@ export function CoverPdf({ data }: { data: CoverData }) {
           {data.title}
         </Text>
       </View>
-      {data.subtitle && (
+      {coverSubtitle(data) && (
         <Text
           style={{
             position: 'absolute',
@@ -78,7 +78,7 @@ export function CoverPdf({ data }: { data: CoverData }) {
             textTransform: 'uppercase',
           }}
         >
-          {data.subtitle}
+          {coverSubtitle(data)}
         </Text>
       )}
     </PdfPage>

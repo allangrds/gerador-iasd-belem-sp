@@ -1,5 +1,7 @@
 import {
+  coverSubtitle,
   dayAndMonth,
+  eventTime,
   formatTime,
   joinParts,
   longDate,
@@ -7,7 +9,9 @@ import {
   monthAndYear,
   sortByDate,
   titleSize,
+  validateEventTime,
   weekday,
+  yearOptions,
 } from './format'
 
 describe('dates', () => {
@@ -83,5 +87,108 @@ describe('formatTime', () => {
 
   it('returns nothing without an hour', () => {
     expect(formatTime('', '30')).toBe('')
+  })
+})
+
+describe('coverSubtitle', () => {
+  const base = {
+    subtitle: 'Edição especial',
+    subtitleMode: 'text' as const,
+    subtitleMonth: 'Dezembro',
+    subtitleYear: '2026',
+  }
+
+  it('uses the free text in text mode', () => {
+    expect(coverSubtitle(base)).toBe('Edição especial')
+  })
+
+  it('joins month and year in month mode', () => {
+    expect(coverSubtitle({ ...base, subtitleMode: 'month' })).toBe(
+      'Dezembro · 2026'
+    )
+  })
+})
+
+describe('yearOptions', () => {
+  it('goes from one year back to two years ahead', () => {
+    expect(yearOptions(new Date(2026, 10, 30))).toEqual([
+      '2025',
+      '2026',
+      '2027',
+      '2028',
+    ])
+  })
+})
+
+describe('eventTime', () => {
+  const time = {
+    startHour: '19',
+    startMinute: '30',
+    endHour: '',
+    endMinute: '',
+  }
+
+  it('shows only the start when there is no end', () => {
+    expect(eventTime(time)).toBe('19h30')
+  })
+
+  it('shows the range when there is an end', () => {
+    expect(eventTime({ ...time, endHour: '21', endMinute: '' })).toBe(
+      '19h30 às 21h'
+    )
+    expect(eventTime({ ...time, startMinute: '', endHour: '21' })).toBe(
+      '19h às 21h'
+    )
+  })
+
+  it('shows nothing without a start hour', () => {
+    expect(eventTime({ ...time, startHour: '' })).toBe('')
+  })
+
+  it('shows nothing when the time is invalid', () => {
+    expect(eventTime({ ...time, endHour: '18' })).toBe('')
+  })
+})
+
+describe('validateEventTime', () => {
+  const time = { startHour: '9', startMinute: '', endHour: '', endMinute: '' }
+
+  it('accepts a start alone, a range and an empty time', () => {
+    expect(validateEventTime(time)).toEqual({})
+    expect(validateEventTime({ ...time, endHour: '17' })).toEqual({})
+    expect(validateEventTime({ ...time, startHour: '', endHour: '' })).toEqual(
+      {}
+    )
+  })
+
+  it('asks for the start hour when only the minute was typed', () => {
+    expect(
+      validateEventTime({ ...time, startHour: '', startMinute: '30' })
+    ).toEqual({ start: 'Informe a hora de início' })
+  })
+
+  it('asks for the end hour when only the end minute was typed', () => {
+    expect(validateEventTime({ ...time, endMinute: '30' })).toEqual({
+      end: 'Informe a hora de término',
+    })
+  })
+
+  it('requires the end to be after the start', () => {
+    const message = { end: 'O término deve ser depois do início' }
+
+    expect(validateEventTime({ ...time, endHour: '9' })).toEqual(message)
+    expect(validateEventTime({ ...time, endHour: '8' })).toEqual(message)
+    expect(
+      validateEventTime({ ...time, endHour: '9', endMinute: '30' })
+    ).toEqual({})
+  })
+
+  it('rejects hours and minutes out of range', () => {
+    expect(validateEventTime({ ...time, startHour: '24' })).toEqual({
+      start: 'Hora de 0 a 23 e minuto de 0 a 59',
+    })
+    expect(validateEventTime({ ...time, startMinute: '60' })).toEqual({
+      start: 'Hora de 0 a 23 e minuto de 0 a 59',
+    })
   })
 })

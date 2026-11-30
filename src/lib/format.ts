@@ -60,6 +60,30 @@ export function monthName(date: Date) {
   return `${month.charAt(0).toUpperCase()}${month.slice(1)}`
 }
 
+export const MONTH_NAMES = MONTHS.map(
+  (month) => `${month.charAt(0).toUpperCase()}${month.slice(1)}`
+)
+
+// One year back to two ahead, so a bulletin can be made early or late.
+export function yearOptions(now: Date) {
+  const year = now.getFullYear()
+
+  return [year - 1, year, year + 1, year + 2].map(String)
+}
+
+type SubtitleData = {
+  subtitle: string
+  subtitleMode: 'text' | 'month'
+  subtitleMonth: string
+  subtitleYear: string
+}
+
+export function coverSubtitle(data: SubtitleData) {
+  return data.subtitleMode === 'text'
+    ? data.subtitle
+    : `${data.subtitleMonth} · ${data.subtitleYear}`
+}
+
 export function monthAndYear(date: Date) {
   return `${monthName(date)} · ${date.getFullYear()}`
 }
@@ -71,6 +95,52 @@ export function formatTime(hour: string, minute: string) {
   }
 
   return Number(minute) ? `${hour}h${minute.padStart(2, '0')}` : `${hour}h`
+}
+
+type EventTimeData = {
+  startHour: string
+  startMinute: string
+  endHour: string
+  endMinute: string
+}
+
+export function validateEventTime(time: EventTimeData) {
+  const errors: { start?: string; end?: string } = {}
+  const outOfRange = (hour: string, minute: string) =>
+    Number(hour) > 23 || Number(minute) > 59
+
+  if (!time.startHour && time.startMinute) {
+    errors.start = 'Informe a hora de início'
+  } else if (outOfRange(time.startHour, time.startMinute)) {
+    errors.start = 'Hora de 0 a 23 e minuto de 0 a 59'
+  }
+
+  if (!time.endHour && time.endMinute) {
+    errors.end = 'Informe a hora de término'
+  } else if (outOfRange(time.endHour, time.endMinute)) {
+    errors.end = 'Hora de 0 a 23 e minuto de 0 a 59'
+  } else if (time.startHour && time.endHour && !errors.start) {
+    const start = Number(time.startHour) * 60 + Number(time.startMinute)
+    const end = Number(time.endHour) * 60 + Number(time.endMinute)
+
+    if (end <= start) {
+      errors.end = 'O término deve ser depois do início'
+    }
+  }
+
+  return errors
+}
+
+// "19h30" or "19h30 às 21h"; an invalid time shows nothing instead of a wrong one.
+export function eventTime(time: EventTimeData) {
+  if (Object.keys(validateEventTime(time)).length) {
+    return ''
+  }
+
+  const start = formatTime(time.startHour, time.startMinute)
+  const end = formatTime(time.endHour, time.endMinute)
+
+  return start && end ? `${start} às ${end}` : start
 }
 
 export function joinParts(parts: string[]) {

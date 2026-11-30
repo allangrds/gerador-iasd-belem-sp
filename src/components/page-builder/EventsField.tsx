@@ -20,7 +20,7 @@ export const emptyEvent: ListedEvent = {
 }
 
 // Keeps what was typed in range, so the art never shows "99h".
-function twoDigits(value: string, max: number) {
+export function twoDigits(value: string, max: number) {
   const digits = value.replace(/\D/g, '').slice(0, 2)
 
   return digits && String(Math.min(Number(digits), max))
