@@ -11,6 +11,7 @@ import {
   sortByDate,
   titleSize,
   validateEventDates,
+  validateLink,
   validateEventTime,
   weekday,
   yearOptions,
@@ -256,5 +257,22 @@ describe('eventTime across days', () => {
 
     expect(validateEventTime(time)).toEqual({})
     expect(eventTime(time)).toBe('19h às 12h')
+  })
+})
+
+describe('validateLink', () => {
+  it('accepts an empty field and a full link', () => {
+    expect(validateLink('')).toBe('')
+    expect(validateLink('https://iasdbelem.org/retiro')).toBe('')
+  })
+
+  it('asks for a full link when the protocol is missing', () => {
+    expect(validateLink('iasdbelem.org/retiro')).toBe(
+      'Use um link completo, começando com https://'
+    )
+  })
+
+  it('rejects text that is not a link', () => {
+    expect(validateLink('https://')).toBe('Link inválido')
   })
 })

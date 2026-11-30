@@ -171,6 +171,24 @@ export function eventTime(time: EventTimeData) {
   return start && end ? `${start} às ${end}` : start
 }
 
+export function validateLink(value: string) {
+  const link = value.trim()
+
+  if (!link) {
+    return ''
+  }
+
+  if (!/^https?:\/\//i.test(link)) {
+    return 'Use um link completo, começando com https://'
+  }
+
+  try {
+    return new URL(link).hostname ? '' : 'Link inválido'
+  } catch {
+    return 'Link inválido'
+  }
+}
+
 export function joinParts(parts: string[]) {
   return parts.filter(Boolean).join(' · ')
 }

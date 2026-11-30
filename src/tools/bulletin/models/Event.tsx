@@ -1,4 +1,5 @@
 import { TextAreaField, TextField } from '../../../components/Field'
+import { Segmented } from '../../../components/Segmented'
 import { ImageField } from '../../../components/page-builder/ImageField'
 import { defineModel } from '../../../components/page-builder/types'
 import type {
@@ -14,13 +15,16 @@ import {
   titleSize,
   validateEventDates,
   validateEventTime,
+  validateLink,
 } from '../../../lib/format'
 import type { EventData } from '../types'
+import { ArrowIcon } from './ArrowIcon'
 import styles from './Event.module.css'
 import page from './Page.module.css'
 import { Sheet } from './Sheet'
 
 function Preview({ data }: ModelProps<EventData>) {
+  const hasButton = Boolean(data.link.trim()) && !validateLink(data.link)
   const when = joinParts([eventDate(data), eventTime(data)])
 
   return (
@@ -60,8 +64,27 @@ function Preview({ data }: ModelProps<EventData>) {
         )}
         <p className={page.text}>{data.description}</p>
         <div className={styles.price}>
-          <span className={styles.priceLabel}>Valor</span>
-          <span className={styles.priceValue}>{data.price || 'Gratuito'}</span>
+          {hasButton ? (
+            <>
+              <div className={styles.priceGroup}>
+                <span className={styles.priceLabel}>Valor</span>
+                <span className={styles.priceValue}>
+                  {data.price || 'Gratuito'}
+                </span>
+              </div>
+              <span className={`${page.button} ${styles.button}`}>
+                {data.button}
+                <ArrowIcon />
+              </span>
+            </>
+          ) : (
+            <>
+              <span className={styles.priceLabel}>Valor</span>
+              <span className={styles.priceValue}>
+                {data.price || 'Gratuito'}
+              </span>
+            </>
+          )}
         </div>
       </div>
     </Sheet>
@@ -163,6 +186,27 @@ function Form({ data, onChange }: FormProps<EventData>) {
         value={data.price}
         onChange={(event) => onChange({ price: event.target.value })}
       />
+      <TextField
+        label="Link (opcional)"
+        hint="Com link, aparece um botão no rodapé."
+        type="url"
+        inputMode="url"
+        placeholder="https://…"
+        value={data.link}
+        error={validateLink(data.link) || undefined}
+        onChange={(event) => onChange({ link: event.target.value })}
+      />
+      {data.link.trim() && (
+        <Segmented
+          label="Texto do botão"
+          value={data.button}
+          options={[
+            { value: 'Inscreva-se', label: 'Inscreva-se' },
+            { value: 'Saiba mais', label: 'Saiba mais' },
+          ]}
+          onChange={(button) => onChange({ button })}
+        />
+      )}
       <ImageField
         label="Foto do evento"
         value={data.image}
@@ -187,6 +231,8 @@ export const event = defineModel<EventData>({
     description:
       'Um dia inteiro para cuidar do casamento, com palestras, almoço e momentos a dois. Vagas limitadas: inscreva-se na secretaria.',
     price: 'R$ 120 por casal',
+    link: '',
+    button: 'Inscreva-se',
     image: null,
   }),
   summary: (data) => joinParts([data.name, longDate(data.date)]),

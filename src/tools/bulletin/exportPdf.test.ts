@@ -22,7 +22,7 @@ describe('renderBulletinPdf', () => {
     const pages = [
       pageOf('cover'),
       pageOf('calendar'),
-      pageOf('event'),
+      pageOf('event', { link: 'https://iasdbelem.org/retiro' }),
       pageOf('image', {
         image: {
           src: resolve('src/assets/logo-iasd-belem-vertical-preto.png'),
@@ -49,6 +49,7 @@ describe('renderBulletinPdf', () => {
     // Every page keeps the 9:16 size, whatever the amount of content.
     expect(pdf.match(/\/MediaBox \[0 0 540 960\]/g)).toHaveLength(pages.length)
     expect(pdf).toContain('/URI (https://chat.whatsapp.com/grupo)')
+    expect(pdf).toContain('/URI (https://iasdbelem.org/retiro)')
     expect(pdf).toContain('/URI (https://photos.app.goo.gl/album)')
     expect(pdf).toContain('/URI (https://iasdbelem.org/cartaz)')
     expect(pdf).toContain(

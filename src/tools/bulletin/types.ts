@@ -25,6 +25,8 @@ export type EventData = {
   endMinute: string
   description: string
   price: string
+  link: string
+  button: 'Inscreva-se' | 'Saiba mais'
   image: Photo | null
 }
 

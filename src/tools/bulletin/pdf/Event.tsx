@@ -8,9 +8,24 @@ import {
   Text,
   View,
 } from '@react-pdf/renderer'
-import { eventDate, eventTime, joinParts, titleSize } from '../../../lib/format'
+import {
+  eventDate,
+  eventTime,
+  joinParts,
+  titleSize,
+  validateLink,
+} from '../../../lib/format'
 import type { EventData } from '../types'
-import { Icon, PdfPage, base, colors, cq, tracking } from './styles'
+import {
+  ARROW,
+  Icon,
+  MaybeLink,
+  PdfPage,
+  base,
+  colors,
+  cq,
+  tracking,
+} from './styles'
 
 const CALENDAR =
   'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M3 10h18 M8 3v4 M16 3v4'
@@ -18,6 +33,24 @@ const CALENDAR =
 export function EventPdf({ data }: { data: EventData }) {
   const when = joinParts([eventDate(data), eventTime(data)])
   const photoHeight = cq(78)
+  const hasButton = Boolean(data.link.trim()) && !validateLink(data.link)
+  const priceLabel = (
+    <Text
+      style={{
+        color: colors.mutedOnDark,
+        fontSize: cq(3.2),
+        letterSpacing: tracking(cq(3.2), 0.2),
+        textTransform: 'uppercase',
+      }}
+    >
+      Valor
+    </Text>
+  )
+  const priceValue = (
+    <Text style={{ color: colors.gold, fontSize: cq(7.4), fontWeight: 700 }}>
+      {data.price || 'Gratuito'}
+    </Text>
+  )
 
   return (
     <PdfPage style={base.dark}>
@@ -107,21 +140,34 @@ export function EventPdf({ data }: { data: EventData }) {
             borderTopColor: colors.inkSoft,
           }}
         >
-          <Text
-            style={{
-              color: colors.mutedOnDark,
-              fontSize: cq(3.2),
-              letterSpacing: tracking(cq(3.2), 0.2),
-              textTransform: 'uppercase',
-            }}
-          >
-            Valor
-          </Text>
-          <Text
-            style={{ color: colors.gold, fontSize: cq(7.4), fontWeight: 700 }}
-          >
-            {data.price || 'Gratuito'}
-          </Text>
+          {hasButton ? (
+            <>
+              <View style={{ flexShrink: 1, gap: cq(1.5) }}>
+                {priceLabel}
+                {priceValue}
+              </View>
+              <MaybeLink
+                href={data.link}
+                style={[
+                  base.button,
+                  { alignSelf: 'center', paddingHorizontal: cq(5) },
+                ]}
+              >
+                <Text>{data.button}</Text>
+                <Icon
+                  d={ARROW}
+                  size={cq(5.4)}
+                  color={colors.ink}
+                  strokeWidth={2.2}
+                />
+              </MaybeLink>
+            </>
+          ) : (
+            <>
+              {priceLabel}
+              {priceValue}
+            </>
+          )}
         </View>
       </View>
     </PdfPage>

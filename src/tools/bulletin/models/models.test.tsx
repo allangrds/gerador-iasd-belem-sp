@@ -171,6 +171,51 @@ describe('event time', () => {
   })
 })
 
+describe('event link', () => {
+  it('shows no button nor button text choice without a link', () => {
+    render(<Harness model={event} />)
+
+    expect(screen.queryByText('Inscreva-se')).not.toBeInTheDocument()
+    expect(
+      screen.queryByRole('radiogroup', { name: 'Texto do botão' })
+    ).not.toBeInTheDocument()
+  })
+
+  it('shows the chosen button text once there is a link', async () => {
+    render(<Harness model={event} />)
+
+    await userEvent.type(
+      screen.getByLabelText('Link (opcional)'),
+      'https://iasdbelem.org/retiro'
+    )
+
+    expect(
+      screen.getByText('Inscreva-se', { selector: 'span' })
+    ).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('radio', { name: 'Saiba mais' }))
+
+    expect(
+      screen.getByText('Saiba mais', { selector: 'span' })
+    ).toBeInTheDocument()
+  })
+
+  it('warns about an invalid link and hides the button', async () => {
+    render(<Harness model={event} />)
+
+    const link = screen.getByLabelText('Link (opcional)')
+    await userEvent.type(link, 'iasdbelem.org')
+
+    expect(
+      screen.getByText('Use um link completo, começando com https://')
+    ).toBeInTheDocument()
+    expect(link).toHaveAttribute('aria-invalid', 'true')
+    expect(
+      screen.queryByText('Inscreva-se', { selector: 'span' })
+    ).not.toBeInTheDocument()
+  })
+})
+
 describe('closing', () => {
   it('links to the church Instagram and YouTube by default', () => {
     expect(closing.defaults()).toMatchObject({

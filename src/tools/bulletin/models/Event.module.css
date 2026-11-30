@@ -58,6 +58,18 @@
   border-top: 0.3cqw solid var(--ink-soft);
 }
 
+.priceGroup {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5cqw;
+  min-width: 0;
+}
+
+.button {
+  align-self: center;
+  padding: 0 5cqw;
+}
+
 .priceLabel {
   color: var(--muted-on-dark);
   font-size: 3.2cqw;
@@ -70,6 +82,10 @@
   font-size: 7.4cqw;
   font-weight: 700;
   text-align: right;
+}
+
+.priceGroup .priceValue {
+  text-align: left;
 }
 
 .time {
