@@ -10,9 +10,17 @@ import type { Photo } from '../../lib/image'
 
 export type PhotoSource = 'file' | 'url'
 
+export type ThumbnailKind = 'sermon' | 'prayer'
+
+export type PrayerLayout = 'seal' | 'theme' | 'split'
+
 type Fields = {
+  kind: ThumbnailKind
+  prayerLayout: PrayerLayout
   title: string
   preacher: string
+  weekTheme: string
+  day: string
   photoSource: PhotoSource
   photoUrl: string
   photoPositionY: number
@@ -28,8 +36,12 @@ export const PHOTO_URL_ERROR =
 export const PHOTO_FILE_ERROR = 'Esse arquivo não é uma imagem. Use JPG ou PNG.'
 
 const DEFAULT_FIELDS: Fields = {
+  kind: 'sermon',
+  prayerLayout: 'seal',
   title: '',
   preacher: '',
+  weekTheme: '',
+  day: '',
   photoSource: 'file',
   photoUrl: '',
   photoPositionY: 30,
@@ -139,18 +151,28 @@ export function useThumbnailForm() {
     update({ photoUrl: '' })
   }, [update])
 
+  // Keeps the chosen type and layout: only the content is cleared.
   const clear = useCallback(() => {
     photoRequest.current += 1
-    setFields(DEFAULT_FIELDS)
+    setFields((current) => ({
+      ...DEFAULT_FIELDS,
+      kind: current.kind,
+      prayerLayout: current.prayerLayout,
+    }))
     setPhoto(null)
     setPhotoError(null)
   }, [])
+
+  const required = {
+    sermon: [fields.title, fields.preacher],
+    prayer: [fields.title, fields.weekTheme],
+  }[fields.kind]
 
   return {
     ...fields,
     photo,
     photoError,
-    canExport: fields.title.trim() !== '' && fields.preacher.trim() !== '',
+    canExport: required.every((value) => value.trim() !== ''),
     update,
     loadFromFile,
     loadFromUrl,

@@ -1,9 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Button, spinnerClassName } from '../../components/Button'
 import { TextAreaField, TextField } from '../../components/Field'
 import { Icon } from '../../components/Icon'
+import { Segmented } from '../../components/Segmented'
 import { Toast } from '../../components/Toast'
+import { ArtCanvas } from './art/ArtCanvas'
+import type { ArtId } from './art'
 import styles from './Editor.module.css'
 import {
   EXPORT_HEIGHT,
@@ -11,15 +14,33 @@ import {
   buildFileName,
   countTitleLines,
   downloadDataUrl,
+  renderArtJpeg,
   renderJpeg,
 } from './exportImage'
 import { PhotoInput } from './PhotoInput'
 import { ThumbnailArt } from './ThumbnailArt'
 import { TITLE_MAX_LENGTH, useThumbnailForm } from './useThumbnailForm'
+import type { PrayerLayout, ThumbnailKind } from './useThumbnailForm'
 import { YouTubeListPreview } from './YouTubeListPreview'
 
 const MAX_TITLE_LINES = 2
 const TOAST_DURATION = 4000
+
+const KINDS: { value: ThumbnailKind; label: string }[] = [
+  { value: 'sermon', label: 'Sermão' },
+  { value: 'prayer', label: 'Semana de Oração' },
+]
+
+const PRAYER_LAYOUTS: { value: PrayerLayout; label: string }[] = [
+  { value: 'seal', label: 'Com selo' },
+  { value: 'theme', label: 'Tema em destaque' },
+  { value: 'split', label: 'Dividido' },
+]
+
+const MISSING_FIELDS: Record<ThumbnailKind, string> = {
+  sermon: 'Preencha o título e o nome do pregador para baixar.',
+  prayer: 'Preencha o tema da semana e o título do dia para baixar.',
+}
 
 function describePosition(value: number) {
   if (value < 35) {
@@ -85,13 +106,43 @@ export function ThumbnailEditor() {
     photo: form.photo?.src,
     photoPositionY: form.photoPositionY,
   }
+  const artId: ArtId | null =
+    form.kind === 'prayer' ? `prayer-${form.prayerLayout}` : null
+  const photoSrc = form.photo?.src
+  // Stable between renders, so the canvas preview only repaints when the content changes.
+  const artData = useMemo(
+    () => ({
+      title: form.title,
+      preacher: form.preacher,
+      weekTheme: form.weekTheme,
+      day: form.day,
+      eventType: '',
+      photo: photoSrc,
+      photoPositionY: form.photoPositionY,
+    }),
+    [
+      form.title,
+      form.preacher,
+      form.weekTheme,
+      form.day,
+      photoSrc,
+      form.photoPositionY,
+    ]
+  )
+  const preview = artId ? (
+    <ArtCanvas id={artId} data={artData} />
+  ) : (
+    <ThumbnailArt {...art} />
+  )
 
   async function handleDownload() {
     setRendering(true)
     setExportError(false)
 
     try {
-      const dataUrl = await renderJpeg(art)
+      const dataUrl = artId
+        ? await renderArtJpeg(artId, artData)
+        : await renderJpeg(art)
       const fileName = buildFileName(form.title)
 
       downloadDataUrl(dataUrl, fileName)
@@ -148,26 +199,77 @@ export function ThumbnailEditor() {
               <div
                 className={`${styles.artFrame} ${actualSize ? styles.actualSize : ''}`}
               >
-                <ThumbnailArt {...art} />
+                {preview}
               </div>
             </div>
           </section>
 
-          <YouTubeListPreview {...art} photo={form.photo} />
+          <YouTubeListPreview
+            title={`${form.kind === 'prayer' ? 'Semana de Oração' : 'Culto'} · ${form.title || 'Título'}`}
+          >
+            {preview}
+          </YouTubeListPreview>
         </div>
 
         <aside aria-label="Dados da thumbnail" className={styles.panel}>
           <h2 className={styles.panelTitle}>Dados da thumbnail</h2>
 
+          <div className={styles.choice}>
+            <span className={styles.choiceLabel}>Tipo</span>
+            <Segmented
+              label="Tipo"
+              value={form.kind}
+              options={KINDS}
+              onChange={(kind) => form.update({ kind })}
+            />
+          </div>
+
+          {form.kind === 'prayer' && (
+            <>
+              <div className={styles.choice}>
+                <span className={styles.choiceLabel}>Layout</span>
+                <Segmented
+                  label="Layout"
+                  value={form.prayerLayout}
+                  options={PRAYER_LAYOUTS}
+                  onChange={(prayerLayout) => form.update({ prayerLayout })}
+                />
+              </div>
+              <TextField
+                label="Tema da semana"
+                value={form.weekTheme}
+                maxLength={TITLE_MAX_LENGTH}
+                autoComplete="off"
+                onChange={(event) =>
+                  form.update({ weekTheme: event.target.value })
+                }
+              />
+              <TextField
+                label="Encontro"
+                value={form.day}
+                maxLength={20}
+                hint="Ex.: Dia 3 ou Dia 3 · Terça"
+                autoComplete="off"
+                onChange={(event) => form.update({ day: event.target.value })}
+              />
+            </>
+          )}
+
           <TextAreaField
-            label="Título da mensagem"
+            label={
+              form.kind === 'prayer' ? 'Título do dia' : 'Título da mensagem'
+            }
             rows={2}
             value={form.title}
             maxLength={TITLE_MAX_LENGTH}
-            hint="Até 2 linhas na arte fica melhor."
+            hint={
+              form.kind === 'sermon'
+                ? 'Até 2 linhas na arte fica melhor.'
+                : undefined
+            }
             onChange={(event) => form.update({ title: event.target.value })}
           />
-          {lines > MAX_TITLE_LINES && (
+          {form.kind === 'sermon' && lines > MAX_TITLE_LINES && (
             <p role="status" className={styles.warning}>
               <Icon name="warning" />
               O título ocupa {lines} linhas e pode cobrir o rosto. Tente
@@ -178,12 +280,21 @@ export function ThumbnailEditor() {
           <TextField
             label="Nome do pregador"
             value={form.preacher}
-            hint="Inclua o tratamento: Pr., Ev., Ir., Dr."
+            hint={
+              form.kind === 'prayer'
+                ? 'Opcional. Inclua o tratamento: Pr., Ev., Ir., Dr.'
+                : 'Inclua o tratamento: Pr., Ev., Ir., Dr.'
+            }
             autoComplete="off"
             onChange={(event) => form.update({ preacher: event.target.value })}
           />
 
           <PhotoInput
+            label={
+              form.kind === 'prayer'
+                ? 'Imagem de fundo ou foto'
+                : 'Foto do pregador'
+            }
             source={form.photoSource}
             url={form.photoUrl}
             photo={form.photo}
@@ -239,7 +350,7 @@ export function ThumbnailEditor() {
               </Button>
               {!form.canExport && (
                 <span className={styles.muted}>
-                  Preencha o título e o nome do pregador para baixar.
+                  {MISSING_FIELDS[form.kind]}
                 </span>
               )}
               {exportError && (

@@ -85,6 +85,50 @@ describe('ThumbnailEditor', () => {
     ).toBeInTheDocument()
   })
 
+  it('shows the prayer week fields when that type is chosen', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(screen.getByRole('radio', { name: 'Semana de Oração' }))
+
+    expect(screen.getByLabelText('Tema da semana')).toBeInTheDocument()
+    expect(screen.getByLabelText('Encontro')).toBeInTheDocument()
+    expect(screen.getByLabelText('Título do dia')).toBeInTheDocument()
+    expect(screen.getByLabelText('Nome do pregador')).toBeInTheDocument()
+    expect(
+      screen.queryByLabelText('Título da mensagem')
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Com selo' })).toBeChecked()
+  })
+
+  it('only needs the theme and the title of the day to download a prayer week image', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    const download = screen.getByRole('button', { name: /Baixar JPG/ })
+
+    await user.click(screen.getByRole('radio', { name: 'Semana de Oração' }))
+    await user.type(screen.getByLabelText('Título do dia'), 'Graça')
+    expect(download).toBeDisabled()
+
+    await user.type(screen.getByLabelText('Tema da semana'), 'Esperança')
+    expect(download).toBeEnabled()
+  })
+
+  it('restores the chosen type and layout', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderEditor()
+
+    await user.click(screen.getByRole('radio', { name: 'Semana de Oração' }))
+    await user.click(screen.getByRole('radio', { name: 'Dividido' }))
+    unmount()
+    renderEditor()
+
+    expect(
+      screen.getByRole('radio', { name: 'Semana de Oração' })
+    ).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Dividido' })).toBeChecked()
+  })
+
   it('explains what to do when the photo link cannot be loaded', async () => {
     vi.stubGlobal(
       'Image',

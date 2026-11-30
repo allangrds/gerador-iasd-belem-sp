@@ -1,19 +1,15 @@
+import type { ReactNode } from 'react'
 import styles from './Editor.module.css'
-import { ThumbnailArt } from './ThumbnailArt'
-import type { Photo } from '../../lib/image'
 
 type YouTubeListPreviewProps = {
+  // The video title under the thumbnail, as it would appear on YouTube.
   title: string
-  preacher: string
-  photo: Photo | null
-  photoPositionY: number
+  children: ReactNode
 }
 
 export function YouTubeListPreview({
   title,
-  preacher,
-  photo,
-  photoPositionY,
+  children,
 }: YouTubeListPreviewProps) {
   return (
     <section aria-labelledby="como-aparece" className={styles.listPreview}>
@@ -26,18 +22,11 @@ export function YouTubeListPreview({
         </p>
       </div>
       <div className={styles.listItem} aria-hidden="true">
-        <div className={styles.listThumb}>
-          <ThumbnailArt
-            title={title}
-            preacher={preacher}
-            photo={photo?.src}
-            photoPositionY={photoPositionY}
-          />
-        </div>
-        <span className={styles.listTitle}>
-          Culto · {title || 'Título da mensagem'}
+        <div className={styles.listThumb}>{children}</div>
+        <span className={styles.listTitle}>{title}</span>
+        <span className={styles.listChannel}>
+          Igreja Adventista do Belém SP
         </span>
-        <span className={styles.listChannel}>Igreja Adventista do Belém SP</span>
       </div>
     </section>
   )

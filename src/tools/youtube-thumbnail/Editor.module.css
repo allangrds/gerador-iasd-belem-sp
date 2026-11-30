@@ -181,6 +181,17 @@
   font-size: 18px;
 }
 
+.choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choiceLabel {
+  font-size: 14px;
+  font-weight: 700;
+}
+
 .muted {
   color: var(--olive-text);
   font-size: 14px;

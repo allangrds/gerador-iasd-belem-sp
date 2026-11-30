@@ -9,6 +9,7 @@ import type { Photo } from '../../lib/image'
 import type { PhotoSource } from './useThumbnailForm'
 
 type PhotoInputProps = {
+  label: string
   source: PhotoSource
   url: string
   photo: Photo | null
@@ -21,6 +22,7 @@ type PhotoInputProps = {
 }
 
 export function PhotoInput({
+  label,
   source,
   url,
   photo,
@@ -49,7 +51,7 @@ export function PhotoInput({
 
   return (
     <fieldset className={styles.fieldset}>
-      <legend className={styles.legend}>Foto do pregador</legend>
+      <legend className={styles.legend}>{label}</legend>
       <Segmented
         label="Origem da foto"
         value={source}

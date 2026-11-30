@@ -1,6 +1,8 @@
 import { slugify } from '../../lib/slugify'
 import background from '../../assets/thumbnail-background.png'
 import { loadImage } from '../../lib/image'
+import { loadArt } from './art'
+import type { ArtId, ThumbData } from './art'
 
 export const EXPORT_WIDTH = 1280
 export const EXPORT_HEIGHT = 720
@@ -207,6 +209,15 @@ export async function renderJpeg({
   )
 
   return ctx.canvas.toDataURL('image/jpeg', 0.92)
+}
+
+// The layouts drawn on canvas (prayer week and events) share the preview's drawing.
+export async function renderArtJpeg(id: ArtId, data: ThumbData) {
+  const paint = await loadArt(id, data)
+  const canvas = document.createElement('canvas')
+  paint(canvas, EXPORT_WIDTH)
+
+  return canvas.toDataURL('image/jpeg', 0.92)
 }
 
 export function downloadDataUrl(dataUrl: string, fileName: string) {
