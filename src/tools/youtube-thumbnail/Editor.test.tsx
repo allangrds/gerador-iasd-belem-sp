@@ -114,6 +114,37 @@ describe('ThumbnailEditor', () => {
     expect(download).toBeEnabled()
   })
 
+  it('shows the event fields when that type is chosen', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(screen.getByRole('radio', { name: 'Evento' }))
+
+    expect(screen.getByLabelText('Tipo do evento')).toBeInTheDocument()
+    expect(screen.getByLabelText('Nome do evento')).toBeInTheDocument()
+    expect(
+      screen.getByLabelText('Palestrante ou organização')
+    ).toBeInTheDocument()
+    expect(screen.queryByLabelText('Tema da semana')).not.toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: 'Palestra' })).toBeChecked()
+    expect(
+      screen.getByRole('radio', { name: 'Palestrante em foco' })
+    ).toBeInTheDocument()
+  })
+
+  it('only needs the type and the name to download an event image', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    const download = screen.getByRole('button', { name: /Baixar JPG/ })
+
+    await user.click(screen.getByRole('radio', { name: 'Evento' }))
+    await user.type(screen.getByLabelText('Nome do evento'), 'Feira de saúde')
+    expect(download).toBeDisabled()
+
+    await user.type(screen.getByLabelText('Tipo do evento'), 'Feira')
+    expect(download).toBeEnabled()
+  })
+
   it('restores the chosen type and layout', async () => {
     const user = userEvent.setup()
     const { unmount } = renderEditor()

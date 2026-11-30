@@ -20,7 +20,11 @@ import {
 import { PhotoInput } from './PhotoInput'
 import { ThumbnailArt } from './ThumbnailArt'
 import { TITLE_MAX_LENGTH, useThumbnailForm } from './useThumbnailForm'
-import type { PrayerLayout, ThumbnailKind } from './useThumbnailForm'
+import type {
+  EventLayout,
+  PrayerLayout,
+  ThumbnailKind,
+} from './useThumbnailForm'
 import { YouTubeListPreview } from './YouTubeListPreview'
 
 const MAX_TITLE_LINES = 2
@@ -29,6 +33,7 @@ const TOAST_DURATION = 4000
 const KINDS: { value: ThumbnailKind; label: string }[] = [
   { value: 'sermon', label: 'Sermão' },
   { value: 'prayer', label: 'Semana de Oração' },
+  { value: 'event', label: 'Evento' },
 ]
 
 const PRAYER_LAYOUTS: { value: PrayerLayout; label: string }[] = [
@@ -37,9 +42,50 @@ const PRAYER_LAYOUTS: { value: PrayerLayout; label: string }[] = [
   { value: 'split', label: 'Dividido' },
 ]
 
-const MISSING_FIELDS: Record<ThumbnailKind, string> = {
-  sermon: 'Preencha o título e o nome do pregador para baixar.',
-  prayer: 'Preencha o tema da semana e o título do dia para baixar.',
+const EVENT_LAYOUTS: { value: EventLayout; label: string }[] = [
+  { value: 'talk', label: 'Palestra' },
+  { value: 'band', label: 'Tarja' },
+  { value: 'speaker', label: 'Palestrante em foco' },
+]
+
+const PREACHER_HINT = 'Inclua o tratamento: Pr., Ev., Ir., Dr.'
+
+// What the shared fields are called in each type.
+const KIND_TEXT: Record<
+  ThumbnailKind,
+  {
+    title: string
+    preacher: string
+    preacherHint: string
+    photo: string
+    missing: string
+    videoPrefix: string
+  }
+> = {
+  sermon: {
+    title: 'Título da mensagem',
+    preacher: 'Nome do pregador',
+    preacherHint: PREACHER_HINT,
+    photo: 'Foto do pregador',
+    missing: 'Preencha o título e o nome do pregador para baixar.',
+    videoPrefix: 'Culto',
+  },
+  prayer: {
+    title: 'Título do dia',
+    preacher: 'Nome do pregador',
+    preacherHint: `Opcional. ${PREACHER_HINT}`,
+    photo: 'Imagem de fundo ou foto',
+    missing: 'Preencha o tema da semana e o título do dia para baixar.',
+    videoPrefix: 'Semana de Oração',
+  },
+  event: {
+    title: 'Nome do evento',
+    preacher: 'Palestrante ou organização',
+    preacherHint: 'Opcional.',
+    photo: 'Foto do palestrante ou do evento',
+    missing: 'Preencha o tipo e o nome do evento para baixar.',
+    videoPrefix: 'Evento',
+  },
 }
 
 function describePosition(value: number) {
@@ -106,8 +152,12 @@ export function ThumbnailEditor() {
     photo: form.photo?.src,
     photoPositionY: form.photoPositionY,
   }
-  const artId: ArtId | null =
-    form.kind === 'prayer' ? `prayer-${form.prayerLayout}` : null
+  const text = KIND_TEXT[form.kind]
+  const artId: ArtId | null = {
+    sermon: null,
+    prayer: `prayer-${form.prayerLayout}` as const,
+    event: `event-${form.eventLayout}` as const,
+  }[form.kind]
   const photoSrc = form.photo?.src
   // Stable between renders, so the canvas preview only repaints when the content changes.
   const artData = useMemo(
@@ -116,7 +166,7 @@ export function ThumbnailEditor() {
       preacher: form.preacher,
       weekTheme: form.weekTheme,
       day: form.day,
-      eventType: '',
+      eventType: form.eventType,
       photo: photoSrc,
       photoPositionY: form.photoPositionY,
     }),
@@ -125,6 +175,7 @@ export function ThumbnailEditor() {
       form.preacher,
       form.weekTheme,
       form.day,
+      form.eventType,
       photoSrc,
       form.photoPositionY,
     ]
@@ -205,7 +256,7 @@ export function ThumbnailEditor() {
           </section>
 
           <YouTubeListPreview
-            title={`${form.kind === 'prayer' ? 'Semana de Oração' : 'Culto'} · ${form.title || 'Título'}`}
+            title={`${(form.kind === 'event' && form.eventType.trim()) || text.videoPrefix} · ${form.title || text.title}`}
           >
             {preview}
           </YouTubeListPreview>
@@ -255,10 +306,32 @@ export function ThumbnailEditor() {
             </>
           )}
 
+          {form.kind === 'event' && (
+            <>
+              <div className={styles.choice}>
+                <span className={styles.choiceLabel}>Layout</span>
+                <Segmented
+                  label="Layout"
+                  value={form.eventLayout}
+                  options={EVENT_LAYOUTS}
+                  onChange={(eventLayout) => form.update({ eventLayout })}
+                />
+              </div>
+              <TextField
+                label="Tipo do evento"
+                value={form.eventType}
+                maxLength={30}
+                hint="Ex.: Workshop, Feira, Palestra"
+                autoComplete="off"
+                onChange={(event) =>
+                  form.update({ eventType: event.target.value })
+                }
+              />
+            </>
+          )}
+
           <TextAreaField
-            label={
-              form.kind === 'prayer' ? 'Título do dia' : 'Título da mensagem'
-            }
+            label={text.title}
             rows={2}
             value={form.title}
             maxLength={TITLE_MAX_LENGTH}
@@ -278,23 +351,15 @@ export function ThumbnailEditor() {
           )}
 
           <TextField
-            label="Nome do pregador"
+            label={text.preacher}
             value={form.preacher}
-            hint={
-              form.kind === 'prayer'
-                ? 'Opcional. Inclua o tratamento: Pr., Ev., Ir., Dr.'
-                : 'Inclua o tratamento: Pr., Ev., Ir., Dr.'
-            }
+            hint={text.preacherHint}
             autoComplete="off"
             onChange={(event) => form.update({ preacher: event.target.value })}
           />
 
           <PhotoInput
-            label={
-              form.kind === 'prayer'
-                ? 'Imagem de fundo ou foto'
-                : 'Foto do pregador'
-            }
+            label={text.photo}
             source={form.photoSource}
             url={form.photoUrl}
             photo={form.photo}
@@ -349,9 +414,7 @@ export function ThumbnailEditor() {
                   : `Baixar JPG · ${EXPORT_WIDTH} × ${EXPORT_HEIGHT}`}
               </Button>
               {!form.canExport && (
-                <span className={styles.muted}>
-                  {MISSING_FIELDS[form.kind]}
-                </span>
+                <span className={styles.muted}>{text.missing}</span>
               )}
               {exportError && (
                 <span role="alert" className={styles.warning}>

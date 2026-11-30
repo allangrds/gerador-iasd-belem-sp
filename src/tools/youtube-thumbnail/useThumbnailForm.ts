@@ -10,17 +10,21 @@ import type { Photo } from '../../lib/image'
 
 export type PhotoSource = 'file' | 'url'
 
-export type ThumbnailKind = 'sermon' | 'prayer'
+export type ThumbnailKind = 'sermon' | 'prayer' | 'event'
 
 export type PrayerLayout = 'seal' | 'theme' | 'split'
+
+export type EventLayout = 'talk' | 'band' | 'speaker'
 
 type Fields = {
   kind: ThumbnailKind
   prayerLayout: PrayerLayout
+  eventLayout: EventLayout
   title: string
   preacher: string
   weekTheme: string
   day: string
+  eventType: string
   photoSource: PhotoSource
   photoUrl: string
   photoPositionY: number
@@ -38,10 +42,12 @@ export const PHOTO_FILE_ERROR = 'Esse arquivo não é uma imagem. Use JPG ou PNG
 const DEFAULT_FIELDS: Fields = {
   kind: 'sermon',
   prayerLayout: 'seal',
+  eventLayout: 'talk',
   title: '',
   preacher: '',
   weekTheme: '',
   day: '',
+  eventType: '',
   photoSource: 'file',
   photoUrl: '',
   photoPositionY: 30,
@@ -158,6 +164,7 @@ export function useThumbnailForm() {
       ...DEFAULT_FIELDS,
       kind: current.kind,
       prayerLayout: current.prayerLayout,
+      eventLayout: current.eventLayout,
     }))
     setPhoto(null)
     setPhotoError(null)
@@ -166,6 +173,7 @@ export function useThumbnailForm() {
   const required = {
     sermon: [fields.title, fields.preacher],
     prayer: [fields.title, fields.weekTheme],
+    event: [fields.title, fields.eventType],
   }[fields.kind]
 
   return {

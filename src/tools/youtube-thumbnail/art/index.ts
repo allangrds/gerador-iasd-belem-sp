@@ -1,6 +1,7 @@
 import { loadImage } from '../../../lib/image'
 import { ART_HEIGHT, ART_WIDTH, artFont } from './canvas'
 import type { Art, ThumbData } from './canvas'
+import { eventBandArt, eventSpeakerArt, eventTalkArt } from './event'
 import { prayerSealArt, prayerSplitArt, prayerThemeArt } from './prayer'
 
 export type { ThumbData }
@@ -9,6 +10,9 @@ export const thumbnailArt = {
   'prayer-seal': prayerSealArt,
   'prayer-theme': prayerThemeArt,
   'prayer-split': prayerSplitArt,
+  'event-talk': eventTalkArt,
+  'event-band': eventBandArt,
+  'event-speaker': eventSpeakerArt,
 } satisfies Record<string, Art>
 
 export type ArtId = keyof typeof thumbnailArt

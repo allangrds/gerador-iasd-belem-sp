@@ -69,6 +69,7 @@ export function drawSermonFrame(
     size: TITLE.size,
     lineHeight: TITLE.lineHeight / TITLE.size,
     maxWidth: ctx.measureText('0').width * TITLE.maxChars,
+    fit: true,
   })
   const titleTop = TITLE.bottom - titleBlock.height
   fillBlock(ctx, titleBlock, TEXT_LEFT, titleTop, COLORS.white)
