@@ -107,6 +107,33 @@ describe('event time', () => {
     expect(screen.getByText(/19h30 às 21h/)).toBeInTheDocument()
   })
 
+  it('shows the start and end dates, and warns when the end comes first', async () => {
+    render(<Harness model={event} patch={{ date: '2026-12-05' }} />)
+
+    const end = screen.getByLabelText('Data de término')
+    await userEvent.type(end, '2026-12-07')
+
+    expect(
+      screen.getByText(/Sábado, 5 de dezembro a Segunda-feira, 7 de dezembro/)
+    ).toBeInTheDocument()
+
+    await userEvent.clear(end)
+    await userEvent.type(end, '2026-12-01')
+
+    expect(
+      screen.getByText('O fim deve ser no mesmo dia ou depois do início')
+    ).toBeInTheDocument()
+    expect(end).toHaveAttribute('aria-invalid', 'true')
+  })
+
+  it('asks for the start date when only the end date is chosen', async () => {
+    render(<Harness model={event} />)
+
+    await userEvent.type(screen.getByLabelText('Data de término'), '2026-12-07')
+
+    expect(screen.getByText('Informe a data de início')).toBeInTheDocument()
+  })
+
   it('starts at 9h and ends at 17h', () => {
     expect(event.defaults()).toMatchObject({
       startHour: '9',

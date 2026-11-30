@@ -18,6 +18,7 @@ export type CalendarData = {
 export type EventData = {
   name: string
   date: string
+  endDate: string
   startHour: string
   startMinute: string
   endHour: string

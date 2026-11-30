@@ -7,10 +7,12 @@ import type {
 } from '../../../components/page-builder/types'
 import { twoDigits } from '../../../components/page-builder/EventsField'
 import {
+  eventDate,
   eventTime,
   joinParts,
   longDate,
   titleSize,
+  validateEventDates,
   validateEventTime,
 } from '../../../lib/format'
 import type { EventData } from '../types'
@@ -19,7 +21,7 @@ import page from './Page.module.css'
 import { Sheet } from './Sheet'
 
 function Preview({ data }: ModelProps<EventData>) {
-  const when = joinParts([longDate(data.date), eventTime(data)])
+  const when = joinParts([eventDate(data), eventTime(data)])
 
   return (
     <Sheet>
@@ -83,6 +85,7 @@ const minuteProps = {
 } as const
 
 function Form({ data, onChange }: FormProps<EventData>) {
+  const dateErrors = validateEventDates(data)
   const errors = validateEventTime(data)
 
   return (
@@ -93,12 +96,23 @@ function Form({ data, onChange }: FormProps<EventData>) {
         maxLength={40}
         onChange={(event) => onChange({ name: event.target.value })}
       />
-      <TextField
-        label="Data"
-        type="date"
-        value={data.date}
-        onChange={(event) => onChange({ date: event.target.value })}
-      />
+      <div className={styles.time}>
+        <TextField
+          label="Data de início"
+          type="date"
+          value={data.date}
+          error={dateErrors.date}
+          onChange={(event) => onChange({ date: event.target.value })}
+        />
+        <TextField
+          label="Data de término"
+          hint="Opcional."
+          type="date"
+          value={data.endDate}
+          error={dateErrors.endDate}
+          onChange={(event) => onChange({ endDate: event.target.value })}
+        />
+      </div>
       <div className={styles.time}>
         <TextField
           label="Hora de início"
@@ -165,6 +179,7 @@ export const event = defineModel<EventData>({
   defaults: () => ({
     name: 'Retiro de casais',
     date: '',
+    endDate: '',
     startHour: '9',
     startMinute: '',
     endHour: '17',

@@ -1,6 +1,7 @@
 import {
   coverSubtitle,
   dayAndMonth,
+  eventDate,
   eventTime,
   formatTime,
   joinParts,
@@ -9,6 +10,7 @@ import {
   monthAndYear,
   sortByDate,
   titleSize,
+  validateEventDates,
   validateEventTime,
   weekday,
   yearOptions,
@@ -190,5 +192,69 @@ describe('validateEventTime', () => {
     expect(validateEventTime({ ...time, startMinute: '60' })).toEqual({
       start: 'Hora de 0 a 23 e minuto de 0 a 59',
     })
+  })
+})
+
+describe('validateEventDates', () => {
+  it('accepts a start alone, a range and the same day', () => {
+    expect(validateEventDates({ date: '2026-12-05', endDate: '' })).toEqual({})
+    expect(
+      validateEventDates({ date: '2026-12-05', endDate: '2026-12-07' })
+    ).toEqual({})
+    expect(
+      validateEventDates({ date: '2026-12-05', endDate: '2026-12-05' })
+    ).toEqual({})
+  })
+
+  it('asks for the start date when only the end was chosen', () => {
+    expect(validateEventDates({ date: '', endDate: '2026-12-07' })).toEqual({
+      date: 'Informe a data de início',
+    })
+  })
+
+  it('does not accept an end before the start', () => {
+    expect(
+      validateEventDates({ date: '2026-12-05', endDate: '2026-12-04' })
+    ).toEqual({ endDate: 'O fim deve ser no mesmo dia ou depois do início' })
+  })
+})
+
+describe('eventDate', () => {
+  it('writes the start, or the start and the end', () => {
+    expect(eventDate({ date: '2026-12-05', endDate: '' })).toBe(
+      'Sábado, 5 de dezembro'
+    )
+    expect(eventDate({ date: '2026-12-05', endDate: '2026-12-07' })).toBe(
+      'Sábado, 5 de dezembro a Segunda-feira, 7 de dezembro'
+    )
+  })
+
+  it('writes one day when the end is the same day', () => {
+    expect(eventDate({ date: '2026-12-05', endDate: '2026-12-05' })).toBe(
+      'Sábado, 5 de dezembro'
+    )
+  })
+
+  it('falls back to the start when the end is invalid', () => {
+    expect(eventDate({ date: '2026-12-05', endDate: '2026-12-01' })).toBe(
+      'Sábado, 5 de dezembro'
+    )
+    expect(eventDate({ date: '', endDate: '2026-12-01' })).toBe('')
+  })
+})
+
+describe('eventTime across days', () => {
+  it('lets the end hour be earlier when the event ends on a later day', () => {
+    const time = {
+      startHour: '19',
+      startMinute: '',
+      endHour: '12',
+      endMinute: '',
+      date: '2026-12-05',
+      endDate: '2026-12-06',
+    }
+
+    expect(validateEventTime(time)).toEqual({})
+    expect(eventTime(time)).toBe('19h às 12h')
   })
 })

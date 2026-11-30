@@ -97,11 +97,34 @@ export function formatTime(hour: string, minute: string) {
   return Number(minute) ? `${hour}h${minute.padStart(2, '0')}` : `${hour}h`
 }
 
+type EventDates = { date: string; endDate: string }
+
 type EventTimeData = {
   startHour: string
   startMinute: string
   endHour: string
   endMinute: string
+} & Partial<EventDates>
+
+export function validateEventDates({ date, endDate }: EventDates) {
+  const errors: { date?: string; endDate?: string } = {}
+
+  if (endDate && !date) {
+    errors.date = 'Informe a data de início'
+  } else if (endDate && endDate < date) {
+    errors.endDate = 'O fim deve ser no mesmo dia ou depois do início'
+  }
+
+  return errors
+}
+
+// "Sábado, 5 de dezembro", or "… a Segunda-feira, 7 de dezembro" for several days.
+export function eventDate({ date, endDate }: EventDates) {
+  const valid = !Object.keys(validateEventDates({ date, endDate })).length
+
+  return valid && endDate && endDate !== date
+    ? `${longDate(date)} a ${longDate(endDate)}`
+    : longDate(date)
 }
 
 export function validateEventTime(time: EventTimeData) {
@@ -119,7 +142,12 @@ export function validateEventTime(time: EventTimeData) {
     errors.end = 'Informe a hora de término'
   } else if (outOfRange(time.endHour, time.endMinute)) {
     errors.end = 'Hora de 0 a 23 e minuto de 0 a 59'
-  } else if (time.startHour && time.endHour && !errors.start) {
+  } else if (
+    time.startHour &&
+    time.endHour &&
+    !errors.start &&
+    !(time.endDate && time.endDate > (time.date ?? ''))
+  ) {
     const start = Number(time.startHour) * 60 + Number(time.startMinute)
     const end = Number(time.endHour) * 60 + Number(time.endMinute)
 

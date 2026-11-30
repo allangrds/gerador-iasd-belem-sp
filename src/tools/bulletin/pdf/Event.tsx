@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from '@react-pdf/renderer'
-import { eventTime, joinParts, longDate, titleSize } from '../../../lib/format'
+import { eventDate, eventTime, joinParts, titleSize } from '../../../lib/format'
 import type { EventData } from '../types'
 import { Icon, PdfPage, base, colors, cq, tracking } from './styles'
 
@@ -16,7 +16,7 @@ const CALENDAR =
   'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z M3 10h18 M8 3v4 M16 3v4'
 
 export function EventPdf({ data }: { data: EventData }) {
-  const when = joinParts([longDate(data.date), eventTime(data)])
+  const when = joinParts([eventDate(data), eventTime(data)])
   const photoHeight = cq(78)
 
   return (
