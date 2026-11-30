@@ -217,6 +217,15 @@ describe('event link', () => {
 })
 
 describe('closing', () => {
+  it('writes the name of each filled social network below its icon', () => {
+    render(<closing.Preview data={closing.defaults()} />)
+
+    expect(screen.getByText('Instagram')).toBeInTheDocument()
+    expect(screen.getByText('YouTube')).toBeInTheDocument()
+    expect(screen.queryByText('Facebook')).not.toBeInTheDocument()
+    expect(screen.queryByText('Site')).not.toBeInTheDocument()
+  })
+
   it('links to the church Instagram and YouTube by default', () => {
     expect(closing.defaults()).toMatchObject({
       instagram: 'https://www.instagram.com/adventistas_belemsp/',
@@ -233,8 +242,8 @@ describe('closing', () => {
         name: 'Igreja Adventista do Sétimo Dia – Belém',
       })
     ).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'Instagram' })).toBeInTheDocument()
-    expect(screen.getByRole('img', { name: 'YouTube' })).toBeInTheDocument()
+    expect(screen.getByText('Instagram')).toBeInTheDocument()
+    expect(screen.getByText('YouTube')).toBeInTheDocument()
     expect(screen.getByText(/Rua Martim Affonso, 152/)).toBeInTheDocument()
     expect(screen.queryByText('Feliz sábado!')).not.toBeInTheDocument()
   })

@@ -27,10 +27,9 @@ function Preview({ data }: ModelProps<ClosingData>) {
         {socials.length > 0 && (
           <ul className={styles.socials}>
             {socials.map((social) => (
-              <li key={social.key}>
+              <li key={social.key} className={styles.social}>
                 <svg
-                  role="img"
-                  aria-label={social.name}
+                  aria-hidden="true"
                   className={styles.socialIcon}
                   viewBox="0 0 24 24"
                   fill="none"
@@ -41,6 +40,7 @@ function Preview({ data }: ModelProps<ClosingData>) {
                 >
                   <path d={social.icon} />
                 </svg>
+                <span className={styles.socialLabel}>{social.name}</span>
               </li>
             ))}
           </ul>

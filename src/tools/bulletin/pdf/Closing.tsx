@@ -2,7 +2,7 @@ import { Image, Text, View } from '@react-pdf/renderer'
 import { filledSocials } from '../models/socials'
 import type { ClosingData } from '../types'
 import { churchLogo } from './assets'
-import { Icon, MaybeLink, PdfPage, base, colors, cq } from './styles'
+import { Icon, MaybeLink, PdfPage, base, colors, cq, tracking } from './styles'
 
 export function ClosingPdf({ data }: { data: ClosingData }) {
   const socials = filledSocials(data)
@@ -32,7 +32,19 @@ export function ClosingPdf({ data }: { data: ClosingData }) {
           >
             {socials.map((social) => (
               <MaybeLink key={social.key} href={data[social.key]} style={{}}>
-                <Icon d={social.icon} size={cq(9)} color={colors.ink} />
+                <View style={{ alignItems: 'center', gap: cq(1.5) }}>
+                  <Icon d={social.icon} size={cq(9)} color={colors.ink} />
+                  <Text
+                    style={{
+                      color: colors.inkSoft,
+                      fontSize: cq(2.6),
+                      letterSpacing: tracking(cq(2.6), 0.08),
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {social.name}
+                  </Text>
+                </View>
               </MaybeLink>
             ))}
           </View>

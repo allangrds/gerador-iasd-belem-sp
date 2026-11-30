@@ -24,11 +24,25 @@
 }
 
 /* Same black as the logo. */
+.social {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5cqw;
+}
+
 .socialIcon {
   display: block;
   width: 9cqw;
   height: 9cqw;
   color: var(--ink);
+}
+
+.socialLabel {
+  color: var(--ink-soft);
+  font-size: 2.6cqw;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .footer {
