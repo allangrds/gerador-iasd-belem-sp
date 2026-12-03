@@ -10,6 +10,16 @@ export type Tool = {
 
 export const tools: Tool[] = [
   {
+    id: 'image-generator',
+    name: 'Gerador de imagens',
+    description:
+      'Avisos para Instagram e WhatsApp: configure os eventos e baixe as imagens nos formatos de post, stories ou status.',
+    size: 'JPG · ZIP · 3 formatos',
+    status: 'available',
+    path: '/gerador-de-imagens',
+    aspectRatio: '4 / 5',
+  },
+  {
     id: 'youtube-thumbnail',
     name: 'Thumbnail para YouTube',
     description:

@@ -1,0 +1,82 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: var(--editor-width);
+  margin: 0 auto;
+  padding: 20px 16px 100px;
+}
+
+.workspace,
+.editor,
+.previews,
+.notice,
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.editor {
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+}
+
+.notice {
+  padding: 16px 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.notice legend {
+  font-weight: 700;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.row > div {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.previews {
+  padding: 20px;
+  border-radius: var(--radius-panel);
+  background: var(--stage);
+  color: var(--paper);
+}
+
+.figure {
+  margin: 0;
+}
+
+.figure canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.download {
+  position: sticky;
+  bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+}
+
+@media (width >= 900px) {
+  .workspace {
+    display: grid;
+    grid-template-columns: minmax(320px, 1fr) minmax(0, 1.4fr);
+    align-items: start;
+  }
+}

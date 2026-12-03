@@ -21,9 +21,11 @@
     "@fontsource/cabin": "5.3.0",
     "@fontsource/lato": "5.3.0",
     "@react-pdf/renderer": "4.9.0",
+    "date-fns": "4.4.0",
     "fflate": "0.8.3",
     "qrcode": "1.5.4",
     "react": "19.3.1",
+    "react-datepicker": "9.1.0",
     "react-dom": "19.3.1",
     "react-router": "7.18.5"
   },

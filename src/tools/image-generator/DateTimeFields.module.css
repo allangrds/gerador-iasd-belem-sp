@@ -1,0 +1,70 @@
+.date,
+.input {
+  position: relative;
+  min-width: 0;
+}
+
+.wrapper {
+  display: block;
+  width: 100%;
+}
+
+.control {
+  padding-right: 48px;
+}
+
+.trigger {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.trigger:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.calendar {
+  border-color: var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.calendar :global(.react-datepicker__day),
+.calendar :global(.react-datepicker__day-name) {
+  width: 2.75rem;
+  margin: 0;
+  line-height: 2.75rem;
+}
+
+.calendar :global(.react-datepicker__day--selected),
+.calendar :global(.react-datepicker__day--keyboard-selected) {
+  background: var(--gold-deep);
+  color: var(--ink);
+}
+
+.calendar :global(.react-datepicker__current-month) {
+  font-size: 1rem;
+}
+
+.calendar :global(.react-datepicker__navigation) {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (width <= 600px) {
+  .calendar :global(.react-datepicker__day),
+  .calendar :global(.react-datepicker__day-name) {
+    width: min(2.75rem, calc((100vw - 32px) / 7));
+  }
+}

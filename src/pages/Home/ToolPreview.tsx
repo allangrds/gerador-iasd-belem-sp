@@ -1,3 +1,4 @@
+import noticesBackground from '../../assets/notices-background.png'
 import type { PageModel } from '../../components/page-builder/types'
 import { bulletinModels } from '../../tools/bulletin/models'
 import { agendaModels } from '../../tools/instagram-agenda/models'
@@ -46,6 +47,16 @@ function MessagePreview() {
 }
 
 export function ToolPreview({ id }: { id: string }) {
+  if (id === 'image-generator') {
+    return (
+      <img
+        src={noticesBackground}
+        alt=""
+        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+      />
+    )
+  }
+
   if (id === 'whatsapp-messages') {
     return <MessagePreview />
   }

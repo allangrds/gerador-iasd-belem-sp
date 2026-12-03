@@ -6,11 +6,14 @@ import { AgendaEditor } from './tools/instagram-agenda/Editor'
 import { WhatsappEditor } from './tools/whatsapp-messages/Editor'
 import { ThumbnailEditor } from './tools/youtube-thumbnail/Editor'
 
+import { ImageGeneratorEditor } from './tools/image-generator/Editor'
+
 export function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Home />} />
+        <Route path="gerador-de-imagens" element={<ImageGeneratorEditor />} />
         <Route path="thumbnail-youtube" element={<ThumbnailEditor />} />
         <Route path="boletim" element={<BulletinEditor />} />
         <Route path="agenda-instagram" element={<AgendaEditor />} />
