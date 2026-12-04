@@ -52,7 +52,7 @@ export function ToolPreview({ id }: { id: string }) {
       <img
         src={noticesBackground}
         alt=""
-        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        className={styles.imagePreview}
       />
     )
   }

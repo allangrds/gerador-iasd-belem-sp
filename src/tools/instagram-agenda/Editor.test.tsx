@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
+import { fakeContext } from '../../test/fakeCanvas'
 import { AgendaEditor } from './Editor'
 import { renderAgendaZip } from './exportZip'
 
@@ -27,6 +28,9 @@ function imageNames() {
 beforeAll(() => {
   URL.createObjectURL = vi.fn(() => 'blob:agenda')
   URL.revokeObjectURL = vi.fn()
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
+    () => fakeContext().ctx
+  )
 })
 
 describe('AgendaEditor', () => {
@@ -44,10 +48,48 @@ describe('AgendaEditor', () => {
     const user = userEvent.setup()
     renderEditor()
 
-    await user.click(screen.getByRole('button', { name: /^Datas/ }))
+    await user.click(screen.getByRole('button', { name: /^Datas Até 4/ }))
     await user.click(screen.getByRole('button', { name: 'Adicionar “Datas”' }))
 
     expect(imageNames()[3]).toBe('Editar imagem 4: Datas')
+  })
+
+  it('adds a dates image with photos and lets the user choose the photo side', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+
+    await user.click(screen.getByRole('button', { name: /^Datas com fotos/ }))
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar “Datas com fotos”' })
+    )
+
+    expect(imageNames()[3]).toBe('Editar imagem 4: Datas com fotos')
+    await user.click(screen.getByRole('radio', { name: 'Esquerda' }))
+    expect(screen.getByRole('radio', { name: 'Esquerda' })).toHaveAttribute(
+      'aria-checked',
+      'true'
+    )
+    expect(screen.getByText('Foto 1')).toBeInTheDocument()
+    expect(screen.getByText('Foto 2')).toBeInTheDocument()
+    expect(
+      screen.getByRole('textbox', { name: 'Descrição' })
+    ).not.toHaveAttribute('maxLength')
+  })
+
+  it('blocks download when too many events do not fit the photo layout', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(screen.getByRole('button', { name: /^Datas com fotos/ }))
+    await user.click(
+      screen.getByRole('button', { name: 'Adicionar “Datas com fotos”' })
+    )
+
+    for (let index = 0; index < 6; index++) {
+      await user.click(screen.getByRole('button', { name: 'Adicionar evento' }))
+    }
+
+    expect(screen.getByRole('alert')).toHaveTextContent('O texto não cabe')
+    expect(screen.getByRole('button', { name: 'Baixar .zip' })).toBeDisabled()
   })
 
   it('updates the art while typing the cover title', async () => {

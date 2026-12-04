@@ -76,6 +76,9 @@ export function PageBuilder({
   const selectedModel = selected ? byType.get(selected.type) : undefined
   const chosenModel = byType.get(chosen)!
   const full = max !== undefined && total >= max
+  const invalidPage = pages.findIndex((page) =>
+    byType.get(page.type)?.validate?.(page.data)
+  )
 
   function save(page: Page, data: PageData) {
     if (byType.get(page.type)?.persisted) {
@@ -366,6 +369,11 @@ export function PageBuilder({
                 data={selected.data}
                 onChange={update}
               />
+              {selectedModel.validate?.(selected.data) && (
+                <p role="alert" className={styles.muted}>
+                  {selectedModel.validate(selected.data)}
+                </p>
+              )}
             </>
           ) : (
             <>
@@ -396,7 +404,14 @@ export function PageBuilder({
       <footer className={styles.exportBar}>
         <div className={styles.exportInner}>
           <div className={styles.exportText} role="status">
-            {exportState.status === 'done' ? (
+            {invalidPage >= 0 ? (
+              <>
+                <strong>Imagem {invalidPage + 1} com texto demais.</strong>
+                <span>
+                  Encurte o texto ou crie outra imagem antes de baixar.
+                </span>
+              </>
+            ) : exportState.status === 'done' ? (
               <>
                 <strong>{labels.doneLabel}</strong>
                 <span>{exportState.fileName}</span>
@@ -417,7 +432,11 @@ export function PageBuilder({
           </div>
           <Button
             large
-            disabled={total === 0 || exportState.status === 'working'}
+            disabled={
+              total === 0 ||
+              invalidPage >= 0 ||
+              exportState.status === 'working'
+            }
             onClick={handleExport}
           >
             <Icon

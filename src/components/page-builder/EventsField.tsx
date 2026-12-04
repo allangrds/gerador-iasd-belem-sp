@@ -28,9 +28,10 @@ export function twoDigits(value: string, max: number) {
 
 type EventsFieldProps = {
   events: ListedEvent[]
-  limit: number
+  limit?: number
   // A one-line description for arts with little room.
   shortDescription?: boolean
+  descriptionMaxLength?: number | null
   onChange: (events: ListedEvent[]) => void
 }
 
@@ -38,6 +39,7 @@ export function EventsField({
   events,
   limit,
   shortDescription,
+  descriptionMaxLength = 110,
   onChange,
 }: EventsFieldProps) {
   const setEvent = (index: number, patch: Partial<ListedEvent>) =>
@@ -106,7 +108,7 @@ export function EventsField({
             <TextAreaField
               label="Descrição"
               rows={2}
-              maxLength={110}
+              maxLength={descriptionMaxLength ?? undefined}
               value={event.description}
               onChange={(input) =>
                 setEvent(index, { description: input.target.value })
@@ -126,7 +128,7 @@ export function EventsField({
       ))}
       <Button
         variant="secondary"
-        disabled={events.length >= limit}
+        disabled={limit !== undefined && events.length >= limit}
         onClick={() => onChange([...events, emptyEvent])}
       >
         <Icon name="plus" size={16} />

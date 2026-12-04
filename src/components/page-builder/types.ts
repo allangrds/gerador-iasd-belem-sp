@@ -18,6 +18,7 @@ export type PageModel<D = PageData> = {
   // Example content for the model list and the bigger preview; falls back to defaults.
   sample?: () => D
   summary: (data: D) => string
+  validate?: (data: D) => string | null
   Preview: ComponentType<ModelProps<D>>
   Form: ComponentType<FormProps<D>>
 }

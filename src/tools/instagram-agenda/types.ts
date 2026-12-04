@@ -12,6 +12,11 @@ export type DatesData = {
   events: ListedEvent[]
 }
 
+export type PhotoDatesData = DatesData & {
+  photos: [Photo | null, Photo | null]
+  photoSide: 'left' | 'right'
+}
+
 export type AgendaClosingData = {
   logo: Photo | null
 }

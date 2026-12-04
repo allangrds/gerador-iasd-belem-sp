@@ -107,6 +107,14 @@
   box-shadow: 0 6px 14px -6px rgb(20 18 16 / 50%);
 }
 
+.imagePreview {
+  display: block;
+  width: 100%;
+  max-height: 240px;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
 .chat {
   display: flex;
   align-items: center;

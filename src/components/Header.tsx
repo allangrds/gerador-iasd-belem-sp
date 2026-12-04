@@ -10,12 +10,6 @@ export function Header() {
       <div className={styles.inner}>
         <Link to="/" className={styles.brand}>
           <Logo alt={CHURCH_LOGO_ALT} />
-          <span className={styles.name}>
-            <span className={styles.title}>Gerador para IASD Belém</span>
-            <span className={styles.subtitle}>
-              Igreja Adventista do Belém SP
-            </span>
-          </span>
         </Link>
         <nav aria-label="Principal" className={styles.nav}>
           <Link to="/#ferramentas">Ferramentas</Link>

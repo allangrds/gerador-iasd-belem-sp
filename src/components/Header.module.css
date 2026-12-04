@@ -17,32 +17,16 @@
 .brand {
   display: flex;
   align-items: center;
-  gap: 14px;
   color: var(--paper);
   text-decoration: none;
 }
 
+.brand img {
+  height: 64px;
+}
+
 .brand:hover {
   color: var(--paper);
-}
-
-.name {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-}
-
-.title {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 18px;
-}
-
-.subtitle {
-  color: var(--gold);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .nav {
@@ -62,8 +46,8 @@
   color: var(--gold);
 }
 
-@media (width <= 480px) {
-  .subtitle {
-    display: none;
+@media (width >= 640px) {
+  .brand img {
+    height: 80px;
   }
 }

@@ -5,12 +5,14 @@ import type { Art } from './canvas'
 import { closingArt } from './closing'
 import { coverArt } from './cover'
 import { datesArt } from './dates'
+import { photoDatesArt } from './photoDates'
 
 export { ART_HEIGHT, ART_WIDTH }
 
 export const agendaArt: Record<string, Art> = {
   cover: coverArt,
   dates: datesArt,
+  'photo-dates': photoDatesArt,
   closing: closingArt,
 }
 
