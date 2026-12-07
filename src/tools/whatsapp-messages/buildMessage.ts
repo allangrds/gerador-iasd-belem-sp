@@ -1,7 +1,7 @@
 import { messageModels } from './models'
 import type { MessageData, MessageModel, MessageType } from './models'
 
-const ADDRESS = 'Rua Martim Affonso, 152 · Belenzinho'
+const ADDRESS = 'Rua Martim Afonso, 152 · Belenzinho'
 
 // One item per non-empty line, each starting with the given mark.
 function items(text: string, mark: string) {

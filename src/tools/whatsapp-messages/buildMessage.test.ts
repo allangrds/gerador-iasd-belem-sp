@@ -14,7 +14,7 @@ describe('buildMessage', () => {
         '🎤 Pregador: *Pr. Thiago da Silva*',
         '📖 Tema: _Compaixão pelos imperdoáveis_',
         '',
-        '📍 Rua Martim Affonso, 152 · Belenzinho',
+        '📍 Rua Martim Afonso, 152 · Belenzinho',
         '',
         'Não pode vir? Assista ao vivo:',
         'https://youtube.com/@[canal]',
@@ -108,7 +108,7 @@ describe('buildMessage', () => {
         '',
         '🕘 [horário do culto]',
         '',
-        '📍 Rua Martim Affonso, 152 · Belenzinho, São Paulo',
+        '📍 Rua Martim Afonso, 152 · Belenzinho, São Paulo',
         '',
         'É sua primeira visita? Envie uma mensagem por aqui se precisar de orientações para chegar.',
       ].join('\n')

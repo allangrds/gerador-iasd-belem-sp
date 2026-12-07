@@ -99,7 +99,7 @@ export const closing = defineModel<ClosingData>({
   persisted: true,
   defaults: () => ({
     logo: null,
-    address: 'Rua Martim Affonso, 152 · Belenzinho\nSão Paulo – SP',
+    address: 'Rua Martim Afonso, 152 · Belenzinho\nSão Paulo – SP',
     instagram: 'https://www.instagram.com/adventistas_belemsp/',
     youtube: 'https://www.youtube.com/@iasdbelemsp',
     facebook: '',

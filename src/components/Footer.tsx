@@ -11,7 +11,7 @@ export function Footer() {
           <address className={styles.address}>
             <strong>Igreja Adventista do Belém SP</strong>
             <span className={styles.muted}>
-              Rua Martim Affonso, 152 · Belenzinho · São Paulo – SP
+              Rua Martim Afonso, 152 · Belenzinho · São Paulo – SP
             </span>
           </address>
         </div>

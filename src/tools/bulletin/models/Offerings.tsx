@@ -174,9 +174,9 @@ export const offerings = defineModel<OfferingsData>({
     verse:
       '“Trazei todos os dízimos à casa do Tesouro, para que haja mantimento na minha casa.”',
     reference: 'Malaquias 3:10',
-    keyType: 'CNPJ',
-    pixKey: '',
-    beneficiary: '',
+    keyType: 'E-mail',
+    pixKey: 'belem.apl@adventistas.org',
+    beneficiary: 'ASSOCIAÇÃO PAULISTA LESTE - IGREJAS',
     city: 'São Paulo',
     bank: '',
     agency: '',

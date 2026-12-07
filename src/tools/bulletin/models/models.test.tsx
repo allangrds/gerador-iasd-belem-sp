@@ -307,7 +307,7 @@ describe('closing', () => {
     ).toBeInTheDocument()
     expect(screen.getByText('Instagram')).toBeInTheDocument()
     expect(screen.getByText('YouTube')).toBeInTheDocument()
-    expect(screen.getByText(/Rua Martim Affonso, 152/)).toBeInTheDocument()
+    expect(screen.getByText(/Rua Martim Afonso, 152/)).toBeInTheDocument()
     expect(screen.queryByText('Feliz sábado!')).not.toBeInTheDocument()
   })
 })

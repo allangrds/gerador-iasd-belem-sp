@@ -51,6 +51,7 @@
 
 .pixText {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 3cqw;
   min-width: 0;
@@ -88,6 +89,7 @@
 
 .value {
   font-size: 3.6cqw;
+  overflow-wrap: anywhere;
 }
 
 .account {

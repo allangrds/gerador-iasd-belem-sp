@@ -11,6 +11,13 @@ const label = {
   textTransform: 'uppercase' as const,
 }
 
+// Break only unspaced values that cannot fit beside the QR code.
+export function wrapLongPixWords(value: string) {
+  return value.replace(/\S{15,}/gu, (word) =>
+    word.match(/.{1,14}/gu)!.join('\n')
+  )
+}
+
 export function OfferingsPdf({ data }: { data: OfferingsData }) {
   const payload = pixPayload(data)
   const account = [
@@ -77,7 +84,7 @@ export function OfferingsPdf({ data }: { data: OfferingsData }) {
           }}
         >
           {payload && <Qr text={payload} size={cq(30)} />}
-          <View style={{ flex: 1, gap: cq(3) }}>
+          <View style={{ flex: 1, minWidth: 0, gap: cq(3) }}>
             <Text
               style={{
                 alignSelf: 'flex-start',
@@ -96,13 +103,15 @@ export function OfferingsPdf({ data }: { data: OfferingsData }) {
             <View style={{ gap: cq(0.6) }}>
               <Text style={label}>Chave PIX · {data.keyType}</Text>
               <Text style={{ fontSize: cq(4.4), fontWeight: 700 }}>
-                {data.pixKey}
+                {wrapLongPixWords(data.pixKey)}
               </Text>
             </View>
             {data.beneficiary && (
               <View style={{ gap: cq(0.6) }}>
                 <Text style={label}>Favorecido</Text>
-                <Text style={{ fontSize: cq(3.6) }}>{data.beneficiary}</Text>
+                <Text style={{ fontSize: cq(3.6) }}>
+                  {wrapLongPixWords(data.beneficiary)}
+                </Text>
               </View>
             )}
           </View>

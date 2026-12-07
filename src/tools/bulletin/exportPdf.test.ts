@@ -2,6 +2,7 @@
 import { resolve } from 'node:path'
 import { bulletinModels } from './models'
 import { renderBulletinPdf } from './exportPdf'
+import { wrapLongPixWords } from './pdf/Offerings'
 
 // Vite turns asset imports into dev-server URLs; in Node the PDF reads the files from disk.
 vi.mock('./pdf/assets', () => ({
@@ -18,6 +19,26 @@ function pageOf(type: string, patch = {}) {
 }
 
 describe('renderBulletinPdf', () => {
+  it('keeps long PIX values complete while giving them line breaks', async () => {
+    const key = 'belem.apl@adventistas.org.br'
+    const beneficiary = 'ASSOCIAÇÃO PAULISTALESTEDEIGREJAS'
+
+    for (const value of [key, beneficiary]) {
+      const wrapped = wrapLongPixWords(value)
+      expect(wrapped.replaceAll('\n', '')).toBe(value)
+      expect(wrapped).toContain('\n')
+      expect(wrapped.split(/\s+/u).every((word) => word.length <= 14)).toBe(
+        true
+      )
+    }
+
+    const blob = await renderBulletinPdf([
+      pageOf('offerings', { keyType: 'E-mail', pixKey: key, beneficiary }),
+    ])
+    const pdf = Buffer.from(await blob.arrayBuffer()).toString('latin1')
+    expect(pdf.match(/\/Type \/Page\b/g)).toHaveLength(1)
+  })
+
   it('draws one page per model with working links', async () => {
     const pages = [
       pageOf('cover'),
