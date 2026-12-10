@@ -58,6 +58,8 @@ export const lineModels: MessageModel[] = [
     ],
     template: `*Neste sábado, venha adorar com a gente*
 
+Olá, querida família do Belém!
+
 Vamos nos reunir para louvar a Deus, orar e estudar a Bíblia. Você e sua família estão convidados.
 
 A mensagem será sobre {assunto}, com {pregador}.
@@ -81,6 +83,8 @@ A mensagem será sobre {assunto}, com {pregador}.
       church,
     ],
     template: `*Uma pausa na semana para orar juntos*
+
+Olá, querida família do Belém!
 
 Nesta quarta, vamos compartilhar motivos de gratidão, apresentar nossos pedidos a Deus e refletir sobre {assunto}.
 
@@ -116,6 +120,8 @@ Venha participar desse momento de oração com a gente.`,
     ],
     template: `*Inscrições abertas para o retiro {nome}*
 
+Olá, querida família do Belém!
+
 Reserve os dias {datas} para um encontro de estudo da Bíblia, oração e convivência em {local}.
 
 O tema será {tema}. A programação inclui {atividades}.
@@ -147,6 +153,8 @@ Para receber as informações e se inscrever, envie *RETIRO* por mensagem.`,
       deadline,
     ],
     template: `*Um tempo para cuidar da vida a dois*
+
+Olá, querida família do Belém!
 
 Entre a rotina, o trabalho e as responsabilidades, como vocês têm cuidado do relacionamento?
 
@@ -182,6 +190,8 @@ Para conhecer a programação e se inscrever, envie *CASAIS* por mensagem.`,
     ],
     template: `*Retiro jovem {nome}: vamos nessa?*
 
+Olá, querida família do Belém!
+
 Nos dias {datas}, vamos nos reunir em {local} para estudar a Bíblia, conversar sobre {tema} e aproveitar a programação juntos.
 
 Teremos {atividades}.
@@ -212,9 +222,9 @@ Quer participar? Envie *RETIRO JOVEM* por mensagem para receber as orientações
     ],
     template: `*Ajude a completar as próximas cestas*
 
-A Ação Solidária Adventista (ASA) está arrecadando alimentos para as famílias acompanhadas pela nossa igreja.
+Olá, querida família do Belém!
 
-Neste momento, precisamos de:
+A Ação Solidária Adventista (ASA) está arrecadando alimentos para as famílias acompanhadas pela nossa igreja.
 
 - {alimentos}
 
@@ -248,11 +258,11 @@ Você pode contribuir com um ou mais itens. Entregue sua doação no ponto de co
     ],
     template: `*Vamos servir à nossa comunidade?*
 
+Olá, querida família do Belém!
+
 No dia {data}, a Missão Urbana da ASA vai realizar {acao} em {local}, para {finalidade}.
 
-Precisamos de voluntários para:
-
-- {tarefas}
+?Precisamos de voluntários para: {tarefas}
 
 📅 {data}
 
@@ -288,6 +298,8 @@ Pode ajudar em uma dessas etapas? Envie *ASA* por mensagem e informe sua disponi
     ],
     template: `*Sua próxima leitura pode estar aqui*
 
+Olá, querida família do Belém!
+
 Quer entender melhor {questao}?
 
 Nossa indicação é *“{titulo}”*, de {autor}. O livro aborda {resumo}.
@@ -315,6 +327,8 @@ Para consultar a disponibilidade e saber como retirar, envie *BIBLIOTECA* por me
       field('participantes', 'Participantes', '[participantes confirmados]'),
     ],
     template: `*{tema}: vamos estudar juntos?*
+
+Olá, querida família do Belém!
 
 De {inicio} a {fim}, nossa semana de oração vai abordar {questao} à luz da Bíblia.
 
@@ -349,6 +363,8 @@ Participe nos dias em que puder. Você também pode convidar alguém para vir co
       church,
     ],
     template: `*{chamada}*
+
+Olá, querida família do Belém!
 
 Neste sábado, vamos estudar o que a Bíblia ensina sobre {assunto} e como isso se relaciona com {situacao}.
 
@@ -387,6 +403,8 @@ Venha estudar com a gente. Você não precisa conhecer o assunto para participar
     ],
     template: `*Domingo tem feijoada vegana*
 
+Olá, querida família do Belém!
+
 Convide alguém para almoçar com a gente!
 
 No dia {data}, teremos feijoada vegana com {acompanhamentos}.
@@ -401,7 +419,9 @@ No dia {data}, teremos feijoada vegana com {acompanhamentos}.
 
 🍽 {consumo}
 
-Reserve até {prazo}: envie *FEIJOADA* por mensagem.
+?Reserve até {prazo}.
+
+Para reservar, envie *FEIJOADA* por mensagem.
 
 ?Destinação da arrecadação: {destinacao}.`,
   },
@@ -424,6 +444,8 @@ Reserve até {prazo}: envie *FEIJOADA* por mensagem.
       field('alimentacao', 'Alimentação', '[incluída ou vendida à parte]'),
     ],
     template: `*Vamos nos encontrar na social junina?*
+
+Olá, querida família do Belém!
 
 No domingo, {data}, teremos uma programação para reunir a igreja, as famílias e os amigos, com {atividades}.
 
@@ -457,6 +479,8 @@ Convide alguém e venha passar esse tempo com a gente.`,
     ],
     template: `*Tem espaço para você no {ministerio}*
 
+Olá, querida família do Belém!
+
 O {ministerio} cuida de {atividade}.
 
 Estamos procurando pessoas para ajudar com {tarefas}. A participação acontece {frequencia}.
@@ -480,6 +504,8 @@ Quer conhecer a equipe? Envie *{ministerio|upper}* por mensagem.`,
     ],
     template: `*Sua oferta participa da missão*
 
+Olá, querida família do Belém!
+
 As ofertas ajudam a sustentar o trabalho da igreja e suas ações missionárias. Em nossa comunidade, {exemplo}.
 
 Ofertar é uma expressão de gratidão e adoração a Deus. Separe sua contribuição com oração e liberdade, conforme propôs em seu coração.
@@ -501,6 +527,8 @@ Se tiver dúvidas sobre a destinação dos recursos, fale com a tesouraria pelo 
       ),
     ],
     template: `*Fidelidade também na administração dos recursos*
+
+Olá, querida família do Belém!
 
 Devolver o dízimo é uma forma de reconhecer que nossos recursos pertencem a Deus.
 
@@ -525,6 +553,8 @@ Quer compreender melhor esse princípio bíblico e a destinação dos recursos? 
       field('material', 'Material', '[como será disponibilizado]'),
     ],
     template: `*Quer começar a entender a Bíblia?*
+
+Olá, querida família do Belém!
 
 O módulo 1 da nossa classe bíblica é um espaço para conhecer {conteudos}, fazer perguntas e conversar sobre a fé cristã.
 
@@ -554,6 +584,8 @@ Para conhecer a proposta e participar, envie *CLASSE BÍBLICA* por mensagem.`,
       field('local', 'Local', '[local e endereço ou plataforma]'),
     ],
     template: `*Uma leitura, várias perspectivas*
+
+Olá, querida família do Belém!
 
 O próximo livro do nosso clube é *“{titulo}”*, de {autor}.
 

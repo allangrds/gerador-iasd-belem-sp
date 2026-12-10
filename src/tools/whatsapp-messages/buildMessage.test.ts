@@ -2,24 +2,18 @@ import { buildMessage } from './buildMessage'
 import { messageDefaults, messageModels } from './models'
 
 describe('buildMessage', () => {
-  it('writes the service invitation with emojis', () => {
-    expect(buildMessage('culto', messageDefaults('culto'), true)).toBe(
-      [
-        '⛪ *Culto de sábado*',
-        '',
-        '📅 *Sábado, 15 de novembro*',
-        '🕘 9h · Escola Sabatina',
-        '🕘 11h · Culto divino',
-        '',
-        '🎤 Pregador: *Pr. Thiago da Silva*',
-        '📖 Tema: _Compaixão pelos imperdoáveis_',
-        '',
-        '📍 Rua Martim Afonso, 152 · Belenzinho',
-        '',
-        'Não pode vir? Assista ao vivo:',
-        'https://youtube.com/@[canal]',
-      ].join('\n')
-    )
+  it('writes a service invitation with the common structure and emojis', () => {
+    const text = buildMessage('culto', messageDefaults('culto'), true)
+
+    expect(text).toContain('⛪ *Culto de sábado*')
+    expect(text).toContain('Olá, querida família do Belém!')
+    expect(text).toContain('📅 *Sábado, 15 de novembro*')
+    expect(text).toContain('🎤 Pregador: *Pr. Thiago da Silva*')
+    expect(text).toContain('Com carinho,\nMinistério da Comunicação')
+    expect(text).toContain('📸 Instagram: @adventistas_belemsp')
+    expect(text).toContain('▶️ YouTube: @adventistasbelemsp')
+    expect(text).toContain('🌐 https://iasdbelemsp.com/')
+    expect(text).not.toContain('[canal]')
   })
 
   it('uses bullets instead of emojis when they are off', () => {
@@ -41,13 +35,17 @@ describe('buildMessage', () => {
   })
 
   it('keeps the paragraphs of a notice', () => {
-    expect(
-      buildMessage(
-        'aviso',
-        { titulo: 'Aviso', texto: 'Um\n\nDois', assinatura: 'Secretaria' },
-        false
-      )
-    ).toBe('*Aviso*\n\nUm\n\nDois\n\n_Secretaria_')
+    const text = buildMessage(
+      'aviso',
+      { titulo: 'Aviso', texto: 'Um\n\nDois', assinatura: 'Secretaria' },
+      false
+    )
+
+    expect(text).toContain('*Aviso*\n\nOlá, querida família do Belém!')
+    expect(text).toContain('Um\n\nDois\n\n_Secretaria_')
+    expect(text).toContain('Com carinho,\nMinistério da Comunicação')
+    expect(text).toContain('Instagram: @adventistas_belemsp')
+    expect(text).not.toContain('📸')
   })
 
   it('welcomes a visitor', () => {
@@ -57,7 +55,7 @@ describe('buildMessage', () => {
       true
     )
 
-    expect(text.startsWith('Olá, Carla! 😊')).toBe(true)
+    expect(text).toContain('*Boas-vindas à IASD Belém*\n\nOlá, Carla! 😊')
     expect(text).toContain('• Sábado, 11h')
   })
 
@@ -89,30 +87,21 @@ describe('buildMessage', () => {
     ])
   })
 
-  it('fills the line template and keeps the placeholder of empty fields', () => {
+  it('fills the line template and omits missing fields without losing supplied content', () => {
     const data = {
       ...messageDefaults('culto-sabado'),
       assunto: 'esperança',
       data: 'Sábado, 21 de novembro',
     }
 
-    expect(buildMessage('culto-sabado', data, true)).toBe(
-      [
-        '*Neste sábado, venha adorar com a gente*',
-        '',
-        'Vamos nos reunir para louvar a Deus, orar e estudar a Bíblia. Você e sua família estão convidados.',
-        '',
-        'A mensagem será sobre esperança, com [nome de quem apresentará a mensagem].',
-        '',
-        '📅 Sábado, 21 de novembro',
-        '',
-        '🕘 [horário do culto]',
-        '',
-        '📍 Rua Martim Afonso, 152 · Belenzinho, São Paulo',
-        '',
-        'É sua primeira visita? Envie uma mensagem por aqui se precisar de orientações para chegar.',
-      ].join('\n')
-    )
+    const text = buildMessage('culto-sabado', data, true)
+
+    expect(text).toContain('*Neste sábado, venha adorar com a gente*')
+    expect(text).toContain('Olá, querida família do Belém!')
+    expect(text).toContain('📅 Sábado, 21 de novembro')
+    expect(text).toContain('📍 Rua Martim Afonso, 152 · Belenzinho, São Paulo')
+    expect(text).not.toContain('[nome de quem apresentará a mensagem]')
+    expect(text).not.toContain('[horário do culto]')
   })
 
   it('drops the leading emojis of the template when they are off', () => {
@@ -122,7 +111,7 @@ describe('buildMessage', () => {
       false
     )
 
-    expect(text).toContain('\n[horário do culto]\n')
+    expect(text).not.toContain('[horário do culto]')
     expect(text).not.toMatch(/📅|🕘|📍/)
   })
 
@@ -133,9 +122,7 @@ describe('buildMessage', () => {
       true
     )
 
-    expect(text).toContain(
-      'Neste momento, precisamos de:\n\n- Arroz, 10 kg\n- Feijão, 5 kg\n\n'
-    )
+    expect(text).toContain('- Arroz, 10 kg\n- Feijão, 5 kg')
   })
 
   it('shows optional lines only when they are filled', () => {
@@ -147,7 +134,7 @@ describe('buildMessage', () => {
     )
 
     expect(empty).not.toContain('Destinação')
-    expect(empty.endsWith('envie *FEIJOADA* por mensagem.')).toBe(true)
+    expect(empty).toContain('envie *FEIJOADA* por mensagem.')
     expect(filled).toContain(
       '\n\nDestinação da arrecadação: a reforma da cozinha.'
     )
@@ -164,5 +151,46 @@ describe('buildMessage', () => {
       text.startsWith('*Tem espaço para você no Ministério da Música*')
     ).toBe(true)
     expect(text).toContain('Envie *MINISTÉRIO DA MÚSICA* por mensagem.')
+  })
+
+  it('uses the common structure for every WhatsApp model', () => {
+    for (const model of messageModels) {
+      const text = buildMessage(model.type, messageDefaults(model.type), true)
+      const title = text.split('\n')[0]
+
+      expect(title, model.name).toContain('*')
+      expect(text, model.name).toContain('Olá,')
+      expect(text, model.name).toContain('Com carinho,\nMinistério da Comunicação')
+      expect(text, model.name).toContain('Instagram: @adventistas_belemsp')
+      expect(text, model.name).not.toMatch(/\[[^\]]+\]/)
+    }
+  })
+
+  it('omits an empty event list and leaves no placeholder lines', () => {
+    const text = buildMessage(
+      'asa-alimentos',
+      { alimentos: '', ponto: '', data: '', horarios: '' },
+      true
+    )
+
+    expect(text).not.toContain('[')
+    expect(text).not.toContain('Entrega:')
+    expect(text).not.toContain('Precisamos de:')
+    expect(text).toContain('Com carinho,')
+  })
+
+  it('omits blank event details without leaving labels or an empty invitation link', () => {
+    const text = buildMessage(
+      'evento',
+      { nome: 'Encontro', data: '', local: '', valor: '', prazo: '', link: '' },
+      true
+    )
+
+    expect(text).toContain('*Encontro*')
+    expect(text).not.toContain('📅')
+    expect(text).not.toContain('📍')
+    expect(text).not.toContain('💰')
+    expect(text).not.toContain('Inscreva-se:')
+    expect(text).not.toContain('[')
   })
 })

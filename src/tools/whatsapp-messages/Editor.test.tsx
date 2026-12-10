@@ -97,8 +97,16 @@ describe('WhatsappEditor', () => {
     await user.click(screen.getByRole('button', { name: 'Copiar mensagem' }))
 
     expect(writeText).toHaveBeenCalledWith(
-      expect.stringContaining('⛪ *Culto de sábado*')
+      expect.stringContaining(
+        '⛪ *Culto de sábado*\n\nOlá, querida família do Belém!'
+      )
     )
+    expect(writeText).toHaveBeenCalledWith(
+      expect.stringContaining('Com carinho,\nMinistério da Comunicação')
+    )
+    expect(
+      within(bubble()).getByText('Ministério da Comunicação')
+    ).toBeInTheDocument()
     expect(await screen.findByText(/Copiada!/)).toBeInTheDocument()
   })
 
