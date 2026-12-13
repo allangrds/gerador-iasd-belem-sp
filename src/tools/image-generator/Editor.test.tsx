@@ -1,3 +1,4 @@
+import { readDraft } from '../../lib/storage'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -19,6 +20,7 @@ it('shows every generated image and switches destinations and formats', async ()
       <ImageGeneratorEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
   expect(screen.getByLabelText('Destino')).toHaveValue('whatsapp')
   await screen.findByText('Imagem 2 de 2')
   await user.selectOptions(screen.getByLabelText('Formato'), 'square')
@@ -39,6 +41,7 @@ it('adds, reorders, edits and removes notices, saving the draft', async () => {
       <ImageGeneratorEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
   await user.click(screen.getByRole('button', { name: 'Adicionar aviso' }))
   const fields = screen.getAllByRole('group', { name: /Aviso/ })
   const name = within(fields[fields.length - 1]).getByLabelText(
@@ -57,9 +60,11 @@ it('adds, reorders, edits and removes notices, saving the draft', async () => {
   expect(screen.getAllByRole('group', { name: /Aviso/ })).toHaveLength(
     fields.length - 1
   )
-  expect(
-    localStorage.getItem('gerador_imagem_igreja_image-generator')
-  ).toContain('Evento novo')
+  await waitFor(async () =>
+    expect(JSON.stringify(await readDraft('image-generator'))).toContain(
+      'Evento novo'
+    )
+  )
 })
 it('shows layout failures and disables downloads', async () => {
   vi.mocked(createArtwork).mockRejectedValue(
@@ -70,6 +75,7 @@ it('shows layout failures and disables downloads', async () => {
       <ImageGeneratorEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
   expect(await screen.findByRole('alert')).toHaveTextContent('Aviso 1')
   expect(
     screen.getByRole('button', { name: 'Baixar todas em ZIP' })
@@ -88,6 +94,7 @@ it('selects month and year separately within the seven-year range', async () => 
       <ImageGeneratorEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
   const monthField = screen.getByRole('combobox', { name: 'Mês' })
   const yearField = screen.getByRole('combobox', { name: 'Ano' })
   expect(within(monthField).getAllByRole('option')).toHaveLength(12)
@@ -109,9 +116,11 @@ it('selects month and year separately within the seven-year range', async () => 
       `${year + 3}-01`
     )
   )
-  expect(
-    localStorage.getItem('gerador_imagem_igreja_image-generator')
-  ).toContain(`${year + 3}-01`)
+  await waitFor(async () =>
+    expect(JSON.stringify(await readDraft('image-generator'))).toContain(
+      `${year + 3}-01`
+    )
+  )
 })
 
 it('edits dates in day/month/year format and reports invalid dates', async () => {
@@ -127,6 +136,7 @@ it('edits dates in day/month/year format and reports invalid dates', async () =>
       <ImageGeneratorEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
   const date = screen.getByLabelText('Data')
   expect(date).toHaveValue('05/12/2026')
   expect(date).toHaveAttribute('placeholder', 'dd/mm/aaaa')

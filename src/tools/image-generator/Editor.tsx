@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { Button } from '../../components/Button'
 import { SelectField, TextAreaField } from '../../components/Field'
-import { getStoredJson, setStoredJson } from '../../lib/storage'
+import { usePersistentDraft } from '../../lib/usePersistentDraft'
+import { DraftStatus } from '../../components/DraftStatus'
 import { createArtwork, type Artwork } from './art'
 import { exportImages } from './export'
 import { isoDate } from './date'
@@ -44,7 +45,8 @@ function Preview({ art, index }: { art: Artwork; index: number }) {
   )
 }
 export function ImageGeneratorEditor() {
-  const [form, setForm] = useState(() => getStoredJson(KEY, defaults()))
+  const draft = usePersistentDraft(KEY, defaults())
+  const { value: form, setValue: setForm } = draft
   const [result, setResult] = useState<{
     art?: Artwork
     error?: string
@@ -69,9 +71,6 @@ export function ImageGeneratorEditor() {
   )
   const invalidTimes = form.notices.some((notice) => !validTime(notice.time))
   const art = current && !invalidDates && !invalidTimes ? result.art : undefined
-  useEffect(() => {
-    setStoredJson(KEY, form)
-  }, [form])
   useEffect(() => {
     let active = true
     createArtwork(form.notices, height, form.month)
@@ -118,10 +117,12 @@ export function ImageGeneratorEditor() {
       setBusy(false)
     }
   }
+  if (!draft.ready) return <DraftStatus draft={draft} />
   return (
     <main className={styles.page}>
       <Link to="/#ferramentas">Ferramentas</Link>
       <h1>Gerador de imagens</h1>
+      <DraftStatus draft={draft} />
       <p>
         Modelo Avisos · Edite os eventos e veja todas as imagens antes de
         baixar.

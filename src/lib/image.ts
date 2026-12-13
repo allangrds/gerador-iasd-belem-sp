@@ -55,7 +55,7 @@ export function fitWithin(width: number, height: number, max: number) {
   }
 }
 
-// Shrinks images so they fit in localStorage and keep the exported files light.
+// Shrinks images to keep saved drafts and exported files light.
 // PNG keeps transparency (logos); everything else becomes a lighter JPEG.
 function shrink(image: HTMLImageElement, png: boolean, max: number) {
   const size = fitWithin(image.naturalWidth, image.naturalHeight, max)

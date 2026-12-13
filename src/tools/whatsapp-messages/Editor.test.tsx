@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { WhatsappEditor } from './Editor'
 
-function renderEditor() {
-  return render(
+async function renderEditor() {
+  const result = render(
     <MemoryRouter>
       <WhatsappEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
+  return result
 }
 
 function bubble() {
@@ -18,7 +20,7 @@ function bubble() {
 describe('WhatsappEditor', () => {
   it('shows the formatted message while typing', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     const title = screen.getByLabelText('Título')
     await user.clear(title)
@@ -29,7 +31,7 @@ describe('WhatsappEditor', () => {
 
   it('switches between models', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: /^Aniversariantes/ }))
 
@@ -41,7 +43,7 @@ describe('WhatsappEditor', () => {
 
   it('searches the models by name and description, ignoring accents', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.type(screen.getByLabelText('Buscar modelo'), 'sabado')
 
@@ -78,7 +80,7 @@ describe('WhatsappEditor', () => {
 
   it('says when no model matches the search', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.type(screen.getByLabelText('Buscar modelo'), 'xyzxyz')
 
@@ -89,7 +91,7 @@ describe('WhatsappEditor', () => {
 
   it('copies the plain text with the WhatsApp marks', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
     const writeText = vi
       .spyOn(navigator.clipboard, 'writeText')
       .mockResolvedValue()
@@ -110,8 +112,8 @@ describe('WhatsappEditor', () => {
     expect(await screen.findByText(/Copiada!/)).toBeInTheDocument()
   })
 
-  it('opens WhatsApp with the message ready', () => {
-    renderEditor()
+  it('opens WhatsApp with the message ready', async () => {
+    await renderEditor()
 
     const link = screen.getByRole('link', { name: /Abrir no WhatsApp/ })
     expect(link.getAttribute('href')).toMatch(
@@ -121,7 +123,7 @@ describe('WhatsappEditor', () => {
 
   it('turns the emojis off', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('switch', { name: 'Incluir emojis' }))
     await user.click(screen.getByRole('tab', { name: 'Texto puro' }))
@@ -133,13 +135,13 @@ describe('WhatsappEditor', () => {
 
   it('keeps the fields on this device and restores the model text', async () => {
     const user = userEvent.setup()
-    const { unmount } = renderEditor()
+    const { unmount } = await renderEditor()
 
     await user.clear(screen.getByLabelText('Pregador'))
     await user.type(screen.getByLabelText('Pregador'), 'Pr. Ana')
     unmount()
 
-    renderEditor()
+    await renderEditor()
     expect(screen.getByLabelText('Pregador')).toHaveValue('Pr. Ana')
 
     await user.click(
@@ -150,7 +152,7 @@ describe('WhatsappEditor', () => {
 
   it('fills a model of the church line', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(
       screen.getByRole('button', { name: /^Pedido de alimentos para a ASA/ })

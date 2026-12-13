@@ -1,3 +1,4 @@
+import { writeDraft } from '../../lib/storage'
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -10,12 +11,14 @@ vi.mock('./exportImage', async (importOriginal) => ({
   countTitleLines: vi.fn().mockResolvedValue(0),
 }))
 
-function renderEditor() {
-  return render(
+async function renderEditor() {
+  const result = render(
     <MemoryRouter>
       <ThumbnailEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
+  return result
 }
 
 afterEach(() => {
@@ -26,7 +29,7 @@ afterEach(() => {
 describe('ThumbnailEditor', () => {
   it('updates the art while typing', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.type(
       screen.getByLabelText('Título da mensagem'),
@@ -42,7 +45,7 @@ describe('ThumbnailEditor', () => {
 
   it('only enables the download once title and preacher are filled', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
     const download = screen.getByRole('button', { name: /Baixar JPG/ })
 
     expect(download).toBeDisabled()
@@ -56,18 +59,18 @@ describe('ThumbnailEditor', () => {
 
   it('restores the fields saved on this device', async () => {
     const user = userEvent.setup()
-    const { unmount } = renderEditor()
+    const { unmount } = await renderEditor()
 
     await user.type(screen.getByLabelText('Título da mensagem'), 'Graça')
     unmount()
-    renderEditor()
+    await renderEditor()
 
     expect(screen.getByLabelText('Título da mensagem')).toHaveValue('Graça')
   })
 
   it('clears every field', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.type(screen.getByLabelText('Título da mensagem'), 'Graça')
     await user.click(screen.getByRole('button', { name: 'Limpar campos' }))
@@ -78,7 +81,7 @@ describe('ThumbnailEditor', () => {
   it('warns when the title takes more than two lines', async () => {
     vi.mocked(countTitleLines).mockResolvedValue(3)
 
-    renderEditor()
+    await renderEditor()
 
     expect(
       await screen.findByText(/O título ocupa 3 linhas/)
@@ -87,7 +90,7 @@ describe('ThumbnailEditor', () => {
 
   it('shows the prayer week fields when that type is chosen', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('radio', { name: 'Semana de Oração' }))
 
@@ -103,7 +106,7 @@ describe('ThumbnailEditor', () => {
 
   it('only needs the theme and the title of the day to download a prayer week image', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
     const download = screen.getByRole('button', { name: /Baixar JPG/ })
 
     await user.click(screen.getByRole('radio', { name: 'Semana de Oração' }))
@@ -116,7 +119,7 @@ describe('ThumbnailEditor', () => {
 
   it('shows the event fields when that type is chosen', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('radio', { name: 'Evento' }))
 
@@ -134,7 +137,7 @@ describe('ThumbnailEditor', () => {
 
   it('only needs the type and the name to download an event image', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
     const download = screen.getByRole('button', { name: /Baixar JPG/ })
 
     await user.click(screen.getByRole('radio', { name: 'Evento' }))
@@ -147,12 +150,12 @@ describe('ThumbnailEditor', () => {
 
   it('restores the chosen type and layout', async () => {
     const user = userEvent.setup()
-    const { unmount } = renderEditor()
+    const { unmount } = await renderEditor()
 
     await user.click(screen.getByRole('radio', { name: 'Semana de Oração' }))
     await user.click(screen.getByRole('radio', { name: 'Dividido' }))
     unmount()
-    renderEditor()
+    await renderEditor()
 
     expect(
       screen.getByRole('radio', { name: 'Semana de Oração' })
@@ -172,7 +175,7 @@ describe('ThumbnailEditor', () => {
       }
     )
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('radio', { name: 'Colar link' }))
     await user.type(
@@ -187,4 +190,20 @@ describe('ThumbnailEditor', () => {
       'true'
     )
   })
+})
+
+it('restores an uploaded photo with its fields', async () => {
+  await writeDraft('youtube_thumbnail', {
+    title: 'Saved sermon',
+    photo: {
+      src: 'data:image/png;base64,abc',
+      name: 'Saved photo.png',
+      detail: '10 KB',
+    },
+  })
+  await renderEditor()
+  expect(screen.getByLabelText('Título da mensagem')).toHaveValue(
+    'Saved sermon'
+  )
+  expect(screen.getByText('Saved photo.png')).toBeInTheDocument()
 })

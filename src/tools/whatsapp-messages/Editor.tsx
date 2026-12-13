@@ -4,7 +4,9 @@ import logo from '../../assets/logo-iasd-belem-simbolo.png'
 import { TextAreaField, TextField } from '../../components/Field'
 import { Icon } from '../../components/Icon'
 import { Segmented } from '../../components/Segmented'
-import { getStoredJson, setStoredJson } from '../../lib/storage'
+import { mergeDraft } from '../../lib/storage'
+import { usePersistentDraft } from '../../lib/usePersistentDraft'
+import { DraftStatus } from '../../components/DraftStatus'
 import { buildMessage } from './buildMessage'
 import styles from './Editor.module.css'
 import { toSegments } from './formatWhatsApp'
@@ -29,19 +31,24 @@ type State = Omit<Saved, 'data'> & {
 type Tab = 'models' | 'fields' | 'preview'
 
 // Every model starts from its default text, with what was saved on top.
-function loadSaved(): State {
-  const saved = getStoredJson<Saved>(STORAGE_KEY, {
-    model: 'culto',
-    emojis: true,
-    data: {},
-  })
+function loadSaved(raw?: unknown): State {
+  const saved = mergeDraft<Saved>(
+    {
+      model: 'culto',
+      emojis: true,
+      data: {},
+    },
+    raw
+  )
   const data = Object.fromEntries(
     messageModels.map((model) => [
       model.type,
-      { ...messageDefaults(model.type), ...saved.data[model.type] },
+      mergeDraft(messageDefaults(model.type), saved.data[model.type]),
     ])
   ) as State['data']
 
+  if (!messageModels.some((model) => model.type === saved.model))
+    throw new Error('Invalid message model')
   return { ...saved, data }
 }
 
@@ -78,7 +85,8 @@ function SegmentText({ segment }: { segment: Segment }) {
 }
 
 export function WhatsappEditor() {
-  const [saved, setSaved] = useState(loadSaved)
+  const draft = usePersistentDraft(STORAGE_KEY, loadSaved(), loadSaved)
+  const { value: saved, setValue: setSaved } = draft
   const [tab, setTab] = useState<Tab>('fields')
   const [plainText, setPlainText] = useState(false)
   const [copy, setCopy] = useState<'idle' | 'copied' | 'error'>('idle')
@@ -94,10 +102,6 @@ export function WhatsappEditor() {
       normalize(search.trim())
     )
   )
-
-  useEffect(() => {
-    setStoredJson(STORAGE_KEY, saved)
-  }, [saved])
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setSearch(query), SEARCH_DELAY)
@@ -133,6 +137,7 @@ export function WhatsappEditor() {
     }
   }
 
+  if (!draft.ready) return <DraftStatus draft={draft} />
   return (
     <main className={styles.page} data-tab={tab}>
       <div className={styles.pageHead}>
@@ -141,6 +146,7 @@ export function WhatsappEditor() {
           <span aria-hidden="true">/</span>
           <span>Mensagens para WhatsApp</span>
         </nav>
+        <DraftStatus draft={draft} />
         <h1 className={styles.pageTitle}>Mensagens para WhatsApp</h1>
         <p className={styles.muted}>
           Escolha o modelo, ajuste as informações e copie a mensagem pronta, com

@@ -1,3 +1,4 @@
+import { DraftStatus } from '../../components/DraftStatus'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { Button, spinnerClassName } from '../../components/Button'
@@ -205,8 +206,10 @@ export function ThumbnailEditor() {
     }
   }
 
+  if (!form.draft.ready) return <DraftStatus draft={form.draft} />
   return (
     <main className={styles.page}>
+      <DraftStatus draft={form.draft} />
       <div className={styles.pageHead}>
         <div>
           <nav aria-label="Você está em" className={styles.breadcrumb}>
@@ -344,9 +347,8 @@ export function ThumbnailEditor() {
           />
           {form.kind === 'sermon' && lines > MAX_TITLE_LINES && (
             <p role="status" className={styles.warning}>
-              <Icon name="warning" />
-              O título ocupa {lines} linhas e pode cobrir o rosto. Tente
-              encurtar.
+              <Icon name="warning" />O título ocupa {lines} linhas e pode cobrir
+              o rosto. Tente encurtar.
             </p>
           )}
 

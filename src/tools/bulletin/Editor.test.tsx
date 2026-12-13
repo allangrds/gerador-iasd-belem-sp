@@ -8,12 +8,14 @@ vi.mock('./exportPdf', () => ({
   renderBulletinPdf: vi.fn().mockResolvedValue(new Blob(['%PDF'])),
 }))
 
-function renderEditor() {
-  return render(
+async function renderEditor() {
+  const result = render(
     <MemoryRouter>
       <BulletinEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1, name: 'Boletim em PDF' })
+  return result
 }
 
 function pageNames() {
@@ -30,8 +32,8 @@ beforeAll(() => {
 })
 
 describe('BulletinEditor', () => {
-  it('starts with the cover, calendar, photos, WhatsApp and closing pages', () => {
-    renderEditor()
+  it('starts with the cover, calendar, photos, WhatsApp and closing pages', async () => {
+    await renderEditor()
 
     expect(pageNames()).toEqual([
       'Editar página 1: Capa',
@@ -44,7 +46,7 @@ describe('BulletinEditor', () => {
 
   it('adds the chosen model at the end and opens it for editing', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: /^Comunicado/ }))
     await user.click(
@@ -59,7 +61,7 @@ describe('BulletinEditor', () => {
 
   it('shows a bigger preview of a model before adding it', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(
       screen.getByRole('button', { name: 'Ver preview: Calendário' })
@@ -76,7 +78,7 @@ describe('BulletinEditor', () => {
 
   it('closes the preview with Escape', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: 'Ver preview: Capa' }))
     await user.keyboard('{Escape}')
@@ -86,7 +88,7 @@ describe('BulletinEditor', () => {
 
   it('moves and removes pages', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: 'Subir página 2' }))
     expect(pageNames()).toEqual([
@@ -108,7 +110,7 @@ describe('BulletinEditor', () => {
 
   it('updates the preview while typing', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     const title = screen.getByLabelText('Título')
     await user.clear(title)
@@ -117,36 +119,27 @@ describe('BulletinEditor', () => {
     expect(screen.getAllByText('Boletim de dezembro').length).toBeGreaterThan(0)
   })
 
-  it('keeps the cover saved on this device but not the other models', async () => {
+  it('restores the complete timeline and independent page data', async () => {
     const user = userEvent.setup()
-    const { unmount } = renderEditor()
-
-    const title = screen.getByLabelText('Título')
-    await user.clear(title)
-    await user.type(title, 'Boletim de dezembro')
-
+    const { unmount } = await renderEditor()
+    await user.clear(screen.getByLabelText('Título'))
+    await user.type(screen.getByLabelText('Título'), 'Minha capa')
     await user.click(screen.getByRole('button', { name: /^Comunicado/ }))
     await user.click(
       screen.getByRole('button', { name: 'Adicionar “Comunicado”' })
     )
-    const notice = screen.getByLabelText('Título')
-    await user.clear(notice)
-    await user.type(notice, 'Aviso temporário')
+    await user.clear(screen.getByLabelText('Título'))
+    await user.type(screen.getByLabelText('Título'), 'Meu aviso')
+    await user.click(screen.getByRole('button', { name: 'Subir página 6' }))
     unmount()
-
-    renderEditor()
-    expect(screen.getByLabelText('Título')).toHaveValue('Boletim de dezembro')
-
-    await user.click(screen.getByRole('button', { name: /^Comunicado/ }))
-    await user.click(
-      screen.getByRole('button', { name: 'Adicionar “Comunicado”' })
-    )
-    expect(screen.getByLabelText('Título')).not.toHaveValue('Aviso temporário')
+    await renderEditor()
+    expect(pageNames()[4]).toBe('Editar página 5: Comunicado')
+    expect(screen.getByLabelText('Título')).toHaveValue('Meu aviso')
   })
 
   it('downloads the PDF with the pages in order', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: /Baixar PDF/ }))
 

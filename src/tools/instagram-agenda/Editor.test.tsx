@@ -9,12 +9,14 @@ vi.mock('./exportZip', () => ({
   renderAgendaZip: vi.fn().mockResolvedValue(new Blob(['zip'])),
 }))
 
-function renderEditor() {
-  return render(
+async function renderEditor() {
+  const result = render(
     <MemoryRouter>
       <AgendaEditor />
     </MemoryRouter>
   )
+  await screen.findByRole('heading', { level: 1 })
+  return result
 }
 
 function imageNames() {
@@ -34,8 +36,8 @@ beforeAll(() => {
 })
 
 describe('AgendaEditor', () => {
-  it('starts with the cover, one dates image and the final image', () => {
-    renderEditor()
+  it('starts with the cover, one dates image and the final image', async () => {
+    await renderEditor()
 
     expect(imageNames()).toEqual([
       'Editar imagem 1: Capa',
@@ -46,7 +48,7 @@ describe('AgendaEditor', () => {
 
   it('adds more dates images', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: /^Datas Até 4/ }))
     await user.click(screen.getByRole('button', { name: 'Adicionar “Datas”' }))
@@ -56,7 +58,7 @@ describe('AgendaEditor', () => {
 
   it('adds a dates image with photos and lets the user choose the photo side', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: /^Datas com fotos/ }))
     await user.click(
@@ -78,7 +80,7 @@ describe('AgendaEditor', () => {
 
   it('blocks download when too many events do not fit the photo layout', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
     await user.click(screen.getByRole('button', { name: /^Datas com fotos/ }))
     await user.click(
       screen.getByRole('button', { name: 'Adicionar “Datas com fotos”' })
@@ -94,7 +96,7 @@ describe('AgendaEditor', () => {
 
   it('updates the art while typing the cover title', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     const title = screen.getByLabelText('Título')
     await user.clear(title)
@@ -108,7 +110,7 @@ describe('AgendaEditor', () => {
 
   it('downloads the .zip with the images in order', async () => {
     const user = userEvent.setup()
-    renderEditor()
+    await renderEditor()
 
     await user.click(screen.getByRole('button', { name: /Baixar \.zip/ }))
 

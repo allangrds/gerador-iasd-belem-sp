@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { getStoredJson, setStoredJson } from '../../lib/storage'
+import { DraftStatus } from '../DraftStatus'
 import { Button, spinnerClassName } from '../Button'
 import { Icon } from '../Icon'
 import { Segmented } from '../Segmented'
 import styles from './PageBuilder.module.css'
 import { PreviewDialog } from './PreviewDialog'
 import type { PageModel } from './types'
-import { usePageList } from './usePageList'
+import { usePageDraft } from './usePageDraft'
 import type { Page, PageData } from './usePageList'
 
 export type PageBuilderLabels = {
@@ -53,16 +53,14 @@ export function PageBuilder({
   onExport,
 }: PageBuilderProps) {
   const byType = new Map(models.map((model) => [model.type, model]))
-  const keyFor = (type: string) => `${storageKey}_${type}`
-
+  const draft = usePageDraft(storageKey, models, initial)
+  const state = draft.value
+  const dispatch = draft.dispatch
   const startingData = (model: PageModel): PageData =>
     model.persisted
-      ? getStoredJson(keyFor(model.type), model.defaults())
+      ? (draft.value.templates[model.type] ?? model.defaults())
       : model.defaults()
 
-  const [state, dispatch] = usePageList(
-    initial.map((type) => ({ type, data: startingData(byType.get(type)!) }))
-  )
   const [chosen, setChosen] = useState(models[0].type)
   const [previewing, setPreviewing] = useState<PageModel | null>(null)
   const [tab, setTab] = useState<Tab>('pages')
@@ -80,19 +78,12 @@ export function PageBuilder({
     byType.get(page.type)?.validate?.(page.data)
   )
 
-  function save(page: Page, data: PageData) {
-    if (byType.get(page.type)?.persisted) {
-      setStoredJson(keyFor(page.type), data)
-    }
-  }
-
   function update(patch: PageData) {
     if (!selected) {
       return
     }
 
     dispatch({ kind: 'update', index: state.selected, patch })
-    save(selected, { ...selected.data, ...patch })
     setExportState({ status: 'idle' })
   }
 
@@ -123,6 +114,8 @@ export function PageBuilder({
     }
   }
 
+  if (!draft.ready) return <DraftStatus draft={draft} />
+
   return (
     <main className={styles.builder} data-tab={tab}>
       <div className={styles.pageHead}>
@@ -131,6 +124,7 @@ export function PageBuilder({
           <span aria-hidden="true">/</span>
           <span>{title}</span>
         </nav>
+        <DraftStatus draft={draft} />
         <h1 className={styles.pageTitle}>{title}</h1>
         <p className={styles.muted}>{intro}</p>
       </div>
@@ -221,7 +215,8 @@ export function PageBuilder({
               {models.filter((model) => model.persisted).length > 1
                 ? 'ficam salvos'
                 : 'fica salvo'}{' '}
-              neste aparelho e voltam quando você recarregar a página.
+              como configuração para novas páginas. A montagem inteira também
+              fica salva neste dispositivo.
             </p>
           )}
         </aside>
@@ -358,7 +353,10 @@ export function PageBuilder({
               {selectedModel.persisted && (
                 <div className={styles.savedNote}>
                   <Icon name="device" size={16} />
-                  <span>Salvo neste aparelho a cada mudança.</span>
+                  <span>
+                    Esta configuração também será usada ao adicionar este modelo
+                    novamente.
+                  </span>
                   <button type="button" onClick={restoreDefaults}>
                     Restaurar padrão
                   </button>

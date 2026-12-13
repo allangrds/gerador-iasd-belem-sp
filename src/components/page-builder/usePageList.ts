@@ -1,5 +1,3 @@
-import { useReducer } from 'react'
-
 export type PageData = Record<string, unknown>
 
 export type Page = {
@@ -123,8 +121,4 @@ export function pageListReducer(
         ),
       }
   }
-}
-
-export function usePageList(initial: { type: string; data: PageData }[]) {
-  return useReducer(pageListReducer, initial, createPageList)
 }

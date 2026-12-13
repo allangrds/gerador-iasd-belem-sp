@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { getStoredJson, setStoredJson } from '../../lib/storage'
+import { mergeDraft } from '../../lib/storage'
+import { usePersistentDraft } from '../../lib/usePersistentDraft'
 import {
   fileNameFromUrl,
   formatBytes,
@@ -54,87 +55,111 @@ const DEFAULT_FIELDS: Fields = {
 }
 
 export function useThumbnailForm() {
-  const [fields, setFields] = useState<Fields>(() =>
-    getStoredJson(STORAGE_KEY, DEFAULT_FIELDS)
+  const defaults = { ...DEFAULT_FIELDS, photo: null as Photo | null }
+  const draft = usePersistentDraft(STORAGE_KEY, defaults, (raw) => {
+    const value = mergeDraft(defaults, raw)
+    if (
+      !['sermon', 'prayer', 'event'].includes(value.kind) ||
+      !['seal', 'theme', 'split'].includes(value.prayerLayout) ||
+      !['talk', 'band', 'speaker'].includes(value.eventLayout) ||
+      !['file', 'url'].includes(value.photoSource)
+    )
+      throw new Error('Invalid thumbnail options')
+    if (value.photo)
+      value.photo = mergeDraft({ src: '', name: '', detail: '' }, value.photo)
+    return value
+  })
+  const fields = draft.value
+  const setFields = draft.setValue
+  const photo = fields.photo
+  const setPhoto = useCallback(
+    (photo: Photo | null) => setFields((current) => ({ ...current, photo })),
+    [setFields]
   )
-  const [photo, setPhoto] = useState<Photo | null>(null)
   const [photoError, setPhotoError] = useState<string | null>(null)
   // Ignores results from photo loads that finished after a newer one started.
   const photoRequest = useRef(0)
-  const initialFields = useRef(fields)
+  const restoredPhoto = useRef(false)
 
-  useEffect(() => {
-    setStoredJson(STORAGE_KEY, fields)
-  }, [fields])
+  const update = useCallback(
+    (patch: Partial<Fields>) => {
+      setFields((current) => ({ ...current, ...patch }))
+    },
+    [setFields]
+  )
 
-  const update = useCallback((patch: Partial<Fields>) => {
-    setFields((current) => ({ ...current, ...patch }))
-  }, [])
+  const loadFromFile = useCallback(
+    async (file: File) => {
+      const request = ++photoRequest.current
 
-  const loadFromFile = useCallback(async (file: File) => {
-    const request = ++photoRequest.current
-
-    if (!file.type.startsWith('image/')) {
-      setPhotoError(PHOTO_FILE_ERROR)
-      return
-    }
-
-    try {
-      const src = await readAsDataUrl(file)
-      const image = await loadImage(src)
-
-      if (request === photoRequest.current) {
-        setPhoto({
-          src,
-          name: file.name,
-          detail: `${formatBytes(file.size)} · ${image.naturalWidth} × ${image.naturalHeight}`,
-        })
-        setPhotoError(null)
-      }
-    } catch {
-      if (request === photoRequest.current) {
+      if (!file.type.startsWith('image/')) {
         setPhotoError(PHOTO_FILE_ERROR)
+        return
       }
-    }
-  }, [])
 
-  const loadFromUrl = useCallback(async (url: string) => {
-    const request = ++photoRequest.current
-    const src = url.trim()
+      try {
+        const src = await readAsDataUrl(file)
+        const image = await loadImage(src)
 
-    if (!src) {
-      setPhoto(null)
-      setPhotoError(null)
-      return
-    }
-
-    try {
-      // Loading with CORS up front: without it the export would fail later.
-      const image = await loadImage(src, 'anonymous')
-
-      if (request === photoRequest.current) {
-        setPhoto({
-          src,
-          name: fileNameFromUrl(src),
-          detail: `${image.naturalWidth} × ${image.naturalHeight}`,
-        })
-        setPhotoError(null)
+        if (request === photoRequest.current) {
+          setPhoto({
+            src,
+            name: file.name,
+            detail: `${formatBytes(file.size)} · ${image.naturalWidth} × ${image.naturalHeight}`,
+          })
+          setPhotoError(null)
+        }
+      } catch {
+        if (request === photoRequest.current) {
+          setPhotoError(PHOTO_FILE_ERROR)
+        }
       }
-    } catch {
-      if (request === photoRequest.current) {
+    },
+    [setPhoto]
+  )
+
+  const loadFromUrl = useCallback(
+    async (url: string) => {
+      const request = ++photoRequest.current
+      const src = url.trim()
+
+      if (!src) {
         setPhoto(null)
-        setPhotoError(PHOTO_URL_ERROR)
+        setPhotoError(null)
+        return
       }
-    }
-  }, [])
+
+      try {
+        // Loading with CORS up front: without it the export would fail later.
+        const image = await loadImage(src, 'anonymous')
+
+        if (request === photoRequest.current) {
+          setPhoto({
+            src,
+            name: fileNameFromUrl(src),
+            detail: `${image.naturalWidth} × ${image.naturalHeight}`,
+          })
+          setPhotoError(null)
+        }
+      } catch {
+        if (request === photoRequest.current) {
+          setPhoto(null)
+          setPhotoError(PHOTO_URL_ERROR)
+        }
+      }
+    },
+    [setPhoto]
+  )
 
   useEffect(() => {
-    const { photoSource, photoUrl } = initialFields.current
+    if (!draft.ready || restoredPhoto.current) return
+    restoredPhoto.current = true
+    const { photoSource, photoUrl } = fields
 
-    if (photoSource === 'url' && photoUrl) {
-      loadFromUrl(photoUrl)
+    if (photoSource === 'url' && photoUrl && !photo) {
+      void Promise.resolve().then(() => loadFromUrl(photoUrl))
     }
-  }, [loadFromUrl])
+  }, [draft.ready, fields, photo, loadFromUrl])
 
   const setPhotoSource = useCallback(
     (photoSource: PhotoSource) => {
@@ -147,7 +172,7 @@ export function useThumbnailForm() {
         loadFromUrl(fields.photoUrl)
       }
     },
-    [fields.photoUrl, loadFromUrl, update]
+    [fields.photoUrl, loadFromUrl, update, setPhoto]
   )
 
   const removePhoto = useCallback(() => {
@@ -155,20 +180,21 @@ export function useThumbnailForm() {
     setPhoto(null)
     setPhotoError(null)
     update({ photoUrl: '' })
-  }, [update])
+  }, [update, setPhoto])
 
   // Keeps the chosen type and layout: only the content is cleared.
   const clear = useCallback(() => {
     photoRequest.current += 1
     setFields((current) => ({
       ...DEFAULT_FIELDS,
+      photo: null,
       kind: current.kind,
       prayerLayout: current.prayerLayout,
       eventLayout: current.eventLayout,
     }))
     setPhoto(null)
     setPhotoError(null)
-  }, [])
+  }, [setFields, setPhoto])
 
   const required = {
     sermon: [fields.title, fields.preacher],
@@ -178,6 +204,7 @@ export function useThumbnailForm() {
 
   return {
     ...fields,
+    draft,
     photo,
     photoError,
     canExport: required.every((value) => value.trim() !== ''),
