@@ -1,3 +1,4 @@
+import logoPreview from '../../tools/logo-generator/assets/preview.svg'
 import noticesBackground from '../../assets/notices-background.png'
 import type { PageModel } from '../../components/page-builder/types'
 import { bulletinModels } from '../../tools/bulletin/models'
@@ -47,6 +48,10 @@ function MessagePreview() {
 }
 
 export function ToolPreview({ id }: { id: string }) {
+  if (id === 'logo-generator') {
+    return <img src={logoPreview} alt="" className={styles.imagePreview} />
+  }
+
   if (id === 'image-generator') {
     return (
       <img

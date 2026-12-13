@@ -25,10 +25,13 @@ describe('Home', () => {
     expect(
       screen.getByRole('link', { name: /Gerador de imagens/ })
     ).toHaveAttribute('href', '/gerador-de-imagens')
-    expect(screen.getAllByText('Em breve')).toHaveLength(1)
-    expect(screen.getByText('5 disponíveis · 1 em breve')).toBeInTheDocument()
     expect(
-      screen.getByText('Cinco prontas para usar hoje, outras a caminho.')
+      screen.getByRole('link', { name: /Gerador de logotipo/ })
+    ).toHaveAttribute('href', '/gerador-de-logotipo')
+    expect(screen.getAllByText('Em breve')).toHaveLength(1)
+    expect(screen.getByText('6 disponíveis · 1 em breve')).toBeInTheDocument()
+    expect(
+      screen.getByText('Seis prontas para usar hoje, outras a caminho.')
     ).toBeInTheDocument()
   })
 })

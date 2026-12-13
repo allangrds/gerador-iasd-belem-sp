@@ -56,6 +56,15 @@ export const tools: Tool[] = [
     path: '/mensagens-whatsapp',
   },
   {
+    id: 'logo-generator',
+    name: 'Gerador de logotipo',
+    description:
+      'Logotipo da igreja nos modelos lateral e centralizado, com nome e cor à sua escolha.',
+    size: 'PNG transparente · SVG',
+    status: 'available',
+    path: '/gerador-de-logotipo',
+  },
+  {
     id: 'instagram-story',
     name: 'Story de avisos',
     description: 'Avisos da semana e convites no formato vertical dos stories.',

@@ -6,7 +6,15 @@ import { SAMPLE_THUMBNAIL } from '../../tools/youtube-thumbnail/sample'
 import styles from './Home.module.css'
 import { ToolCard } from './ToolCard'
 
-const COUNT_WORDS = ['Nenhuma', 'Uma', 'Duas', 'Três', 'Quatro', 'Cinco']
+const COUNT_WORDS = [
+  'Nenhuma',
+  'Uma',
+  'Duas',
+  'Três',
+  'Quatro',
+  'Cinco',
+  'Seis',
+]
 
 const steps = [
   {
